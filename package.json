@@ -13,6 +13,8 @@
     "pro:sync": "node scripts/sync-pro-catalog.mjs",
     "ui:previews": "node --experimental-strip-types scripts/capture-ui-previews.mjs",
     "pro:previews": "node --experimental-strip-types scripts/capture-pro-previews.mjs",
+    "blocks:light": "node --experimental-strip-types scripts/capture-block-light.mjs",
+    "blocks:dark": "node --experimental-strip-types scripts/capture-block-dark.mjs",
     "start": "next start",
     "lint": "eslint ."
   },

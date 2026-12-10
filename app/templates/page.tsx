@@ -1,7 +1,9 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import { Navigation } from "@/components/navigation";
 import { SiteFooter } from "@/components/site-footer";
-import { ProGrid, ProCta } from "@/components/blocks/pro-grid";
+import { ProGrid, ProAdCard } from "@/components/blocks/pro-grid";
 import { proItemsFor, type CatalogItem } from "@/lib/catalog";
 import { proShelfHref } from "@/lib/pro";
 
@@ -33,8 +35,16 @@ const OWN_TEMPLATES: CatalogItem[] = [
 ];
 
 export default function TemplatesPage() {
+  // Pro templates are not drawn here; their art only feeds the ad card that
+  // sends people to pro for them.
   const proTemplates = proItemsFor("templates", "templates");
-  const templates = [...OWN_TEMPLATES, ...proTemplates];
+  // Most pro templates have no card art shot yet, so only items whose files
+  // are on disk feed the mosaic; a missing one would draw a broken image.
+  const onDisk = (src?: string) =>
+    !src || existsSync(path.join(process.cwd(), "public", src));
+  const proArt = proTemplates.filter(
+    (item) => onDisk(item.image) && onDisk(item.imageDark),
+  );
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-background">
@@ -59,20 +69,14 @@ export default function TemplatesPage() {
 
       <section className="mx-auto w-full max-w-7xl flex-1 border-x border-t">
         <div className="flex flex-col gap-10 p-4 md:p-6">
-          <ProGrid items={templates} />
-
-          <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed p-6 md:flex-row md:items-center md:justify-between md:p-8">
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold">More templates on D2 Pro</p>
-              <p className="text-sm text-muted-foreground">
-                Full pages built from the Pro block library, with the licence
-                that installs every section in them.
-              </p>
-            </div>
-            <ProCta href={proShelfHref("/blocks", "templates")}>
-              Browse D2 Pro
-            </ProCta>
-          </div>
+          <ProGrid items={OWN_TEMPLATES}>
+            <ProAdCard
+              href={proShelfHref("/blocks", "templates")}
+              title={`${proTemplates.length} more templates`}
+              subtitle="Full pages built from the Pro block library"
+              art={proArt}
+            />
+          </ProGrid>
         </div>
       </section>
 

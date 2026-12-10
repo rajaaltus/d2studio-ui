@@ -14,7 +14,8 @@ const GROUP_ORDER = [
   { slug: "chat", label: "Chat" },
 ] as const;
 
-export type ComponentLink = { name: string; title: string; image: string };
+/** `image` is the light-theme card art, `imageDark` the dark one. */
+export type ComponentLink = { name: string; title: string; image: string; imageDark?: string };
 export type ComponentGroup = { slug: string; label: string; items: ComponentLink[] };
 
 const PRIMITIVES = SHELVED.filter((b) => b.shelf === "components");
@@ -24,7 +25,12 @@ const PRIMITIVES = SHELVED.filter((b) => b.shelf === "components");
 // until they age out on a later build.
 const NEW_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const isNew = (b: BlockDef) => !!b.added && Date.now() - Date.parse(b.added) < NEW_FOR_MS;
-const link = (b: BlockDef): ComponentLink => ({ name: b.name, title: b.title, image: b.image ?? `/ui/${b.name}.jpg` });
+const link = (b: BlockDef): ComponentLink => ({
+  name: b.name,
+  title: b.title,
+  image: b.image ?? `/ui/${b.name}.jpg`,
+  imageDark: b.imageDark,
+});
 
 export const COMPONENT_GROUPS: ComponentGroup[] = [
   { slug: "new", label: "New", items: PRIMITIVES.filter(isNew).map(link) },

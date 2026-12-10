@@ -44,7 +44,7 @@ const NAV_ITEMS: NavItem[] = [
 
 const BADGE_TONES: Record<BadgeTone, string> = {
   orange:
-    "bg-orange-500 text-white shadow-[0_0_12px_oklch(0.7_0.2_255/0.5)]",
+    "bg-orange-500 text-neutral-50 shadow-[0_0_12px_oklch(0.7_0.2_255/0.5)]",
   green:
     "border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   blue: "border border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400",
@@ -58,7 +58,7 @@ function Badge({ label, tone = "orange" }: { label: string; tone?: BadgeTone }) 
       <span className="relative z-10">{label}</span>
       <span
         aria-hidden
-        className="animate-badge-shimmer pointer-events-none absolute inset-y-0 -inset-x-2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+        className="animate-badge-shimmer pointer-events-none absolute inset-y-0 -inset-x-2 bg-gradient-to-r from-transparent via-neutral-50/45 to-transparent"
       />
     </span>
   );
@@ -134,7 +134,7 @@ export function Navigation() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Buy me a coffee"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-[#ffdd00] px-2.5 py-1.5 text-xs font-semibold text-black transition-transform hover:-translate-y-0.5"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-[#ffdd00] px-2.5 py-1.5 text-xs font-semibold text-neutral-950 transition-transform hover:-translate-y-0.5"
             >
               <Coffee size={14} />
               <span>Buy me a coffee</span>
@@ -235,7 +235,7 @@ export function Navigation() {
                     href="https://buymeacoffee.com/godwindev"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#ffdd00] px-3 py-3 text-sm font-semibold text-black"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#ffdd00] px-3 py-3 text-sm font-semibold text-neutral-950"
                   >
                     <Coffee size={16} />
                     Buy me a coffee

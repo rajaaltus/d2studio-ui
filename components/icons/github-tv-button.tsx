@@ -60,13 +60,13 @@ export function GithubTvButton({
       rel="noopener noreferrer"
       aria-label={label}
       className={
-        "group relative inline-flex select-none items-center justify-center rounded-[12px] bg-neutral-400/80 dark:bg-neutral-950 transition-transform duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent" +
+        "group relative inline-flex select-none items-center justify-center rounded-[12px] bg-neutral-400/80 dark:bg-neutral-950 transition-transform duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-50/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent" +
         (className ? ` ${className}` : "")
       }
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 rounded-[14px] bg-gradient-to-b from-white/10 via-fuchsia-300/10 to-cyan-300/10 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[14px] bg-gradient-to-b from-neutral-50/10 via-fuchsia-300/10 to-cyan-300/10 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100"
       />
       <svg
         width={56}
@@ -74,7 +74,7 @@ export function GithubTvButton({
         viewBox="0 0 56 56"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="block text-neutral-400 dark:text-border drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-[filter] duration-300 group-hover:drop-shadow-[0_4px_14px_rgba(149,120,200,0.45)]"
+        className="block text-neutral-400 dark:text-border drop-shadow-[0_2px_6px_oklch(0.145_0_0/0.45)] transition-[filter] duration-300 group-hover:drop-shadow-[0_4px_14px_rgba(149,120,200,0.45)]"
       >
         <rect
           x={0.5}

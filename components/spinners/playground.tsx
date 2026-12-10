@@ -28,7 +28,6 @@ import {
   Paintbrush,
   Loader2,
   Minus,
-  Moon,
   MoreHorizontal,
   Pause,
   Play,
@@ -36,7 +35,6 @@ import {
   Redo2,
   RotateCcw,
   Shuffle,
-  Sun,
   Trash2,
   X,
 } from "lucide-react";
@@ -396,6 +394,40 @@ export const GRADIENTS: GradientDef[] = [
 const DEFAULT_GRADIENT =
   GRADIENTS.find((g) => g.id === "electric") ?? GRADIENTS[0];
 
+// Each site theme opens the playground on its own look. Light is a flat
+// orange preset drawn in pixels; dark keeps the glowing gradient in waves.
+// The look is applied on load and again whenever the theme flips.
+type ThemeLook = {
+  colorMode: "preset" | "gradient";
+  presetId: string;
+  cellSize: number;
+  gap: number;
+  speed: number;
+  glow: number;
+  animation: SpinnerAnimation;
+};
+
+const THEME_LOOKS: Record<"light" | "dark", ThemeLook> = {
+  light: {
+    colorMode: "preset",
+    presetId: "orange",
+    cellSize: 4,
+    gap: 2,
+    speed: 180,
+    glow: 0,
+    animation: "pixels",
+  },
+  dark: {
+    colorMode: "gradient",
+    presetId: "blue",
+    cellSize: 6,
+    gap: 3,
+    speed: 200,
+    glow: 0.25,
+    animation: "wavy",
+  },
+};
+
 function useSpring(target: number, stiffness = 170, damping = 22) {
   const [value, setValue] = React.useState(target);
   const ref = React.useRef({ pos: target, vel: 0 });
@@ -680,6 +712,37 @@ export function SpinnerPlayground() {
       /* ignore */
     }
   }, []);
+
+  // A pick from the custom colour picker is saved as a swatch when the picker
+  // closes, newest first, so dragging through the wheel saves one colour, not
+  // every colour passed on the way.
+  const customPickedRef = React.useRef(false);
+  const saveCustomColor = React.useCallback(
+    (hex: string) => {
+      const value = hex.toLowerCase();
+      const kept = customColorSlots.filter(
+        (c): c is string => !!c && c.toLowerCase() !== value
+      );
+      const next = [value, ...kept].slice(0, CUSTOM_COLOR_SLOTS);
+      persistCustomColorSlots([
+        ...next,
+        ...Array(CUSTOM_COLOR_SLOTS - next.length).fill(null),
+      ]);
+    },
+    [customColorSlots, persistCustomColorSlots]
+  );
+  const removeCustomColor = React.useCallback(
+    (hex: string) => {
+      const kept = customColorSlots.filter(
+        (c): c is string => !!c && c !== hex
+      );
+      persistCustomColorSlots([
+        ...kept,
+        ...Array(CUSTOM_COLOR_SLOTS - kept.length).fill(null),
+      ]);
+    },
+    [customColorSlots, persistCustomColorSlots]
+  );
 
   const [recentlyViewed, setRecentlyViewed] = React.useState<string[]>([]);
   React.useEffect(() => {
@@ -995,11 +1058,47 @@ export function SpinnerPlayground() {
     prevPatternRef.current = patternName;
   }, [patternName]);
 
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [themeMounted, setThemeMounted] = React.useState(false);
   React.useEffect(() => setThemeMounted(true), []);
-  const isDark = themeMounted && theme === "dark";
-  const themeCanvasBg = isDark ? "#0c0c0c" : "#ffffff";
+  const isDark = themeMounted && resolvedTheme === "dark";
+
+  const applyThemeLook = React.useCallback((look: ThemeLook) => {
+    setColorMode(look.colorMode);
+    setPresetId(look.presetId);
+    const preset = PRESETS.find((p) => p.id === look.presetId);
+    if (preset?.builtin) setColor(preset.builtin);
+    setCellSize(look.cellSize);
+    setGap(look.gap);
+    setSpeed(look.speed);
+    setGlow(look.glow);
+    setAnimation(look.animation);
+  }, []);
+
+  // Open on the theme's look, and switch looks when the theme flips. The
+  // first application replaces the history seed rather than stacking on it,
+  // so undo never lands on the other theme's look.
+  const appliedLookRef = React.useRef<"light" | "dark" | null>(null);
+  React.useEffect(() => {
+    if (!themeMounted) return;
+    const mode = resolvedTheme === "dark" ? "dark" : "light";
+    if (appliedLookRef.current === mode) return;
+    const first = appliedLookRef.current === null;
+    appliedLookRef.current = mode;
+    const look = THEME_LOOKS[mode];
+    // The initial state is the dark look, so only light changes anything.
+    // Arm the skip only then: armed with nothing changing, it would swallow
+    // the user's first real edit instead.
+    if (first && mode !== "dark") {
+      skipHistoryRef.current = true;
+      setHistory((h) => ({
+        stack: [{ ...h.stack[h.index], ...look }],
+        index: 0,
+      }));
+    }
+    applyThemeLook(look);
+  }, [themeMounted, resolvedTheme, applyThemeLook]);
+  const themeCanvasBg = isDark ? "#0c0c0c" : "#fcfcfc";
   const resolvedCanvasBg = canvasBg ?? themeCanvasBg;
 
   const pattern = React.useMemo<SpinnerDef>(() => {
@@ -1234,6 +1333,7 @@ export function SpinnerPlayground() {
     setPopStrength(1);
     setPopDuration(480);
     setDirection("e");
+    applyThemeLook(THEME_LOOKS[isDark ? "dark" : "light"]);
   };
 
   const colorLine =
@@ -1330,9 +1430,11 @@ export function SpinnerPlayground() {
 
   return (
     <div className="space-y-4">
-    <section className="rounded-3xl border border-[var(--ls-border)] bg-[var(--ls-card)] p-1.5 lg:p-2.5">
-      {/* Preview */}
-      <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-card)]/50 backdrop-blur-sm">
+    <section className="rounded-3xl border border-[var(--ls-border)] bg-[var(--ls-card)] p-1">
+      {/* Preview. Same 4px inset as the /blocks card. Concentric corners: the
+          frame is rounded-3xl (24px) and the preview sits 5px in (1px border +
+          4px padding), so 24 - 5 = 19px. */}
+      <div className="relative flex flex-col overflow-hidden rounded-[19px] border border-[var(--ls-border)] bg-[var(--ls-card)]/50 backdrop-blur-sm">
         <div className="flex items-center justify-between border-b border-[var(--ls-border)] px-5 py-3">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[oklch(0.72_0.24_5)]" />
@@ -1484,13 +1586,6 @@ export function SpinnerPlayground() {
           </p>
         </div>
         <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            aria-label="Toggle theme"
-            className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] text-[var(--ls-foreground)] transition-colors hover:bg-[var(--ls-border)]/40"
-          >
-            {isDark ? <Sun size={11} /> : <Moon size={11} />}
-          </button>
           <div className="hidden sm:contents">
           <Popover open={exportOpen} onOpenChange={setExportOpen}>
             <PopoverTrigger asChild>
@@ -1605,7 +1700,7 @@ export function SpinnerPlayground() {
         <ControlGroup label="Pattern">
           <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
             <PopoverTrigger asChild>
-              <button className="flex h-9 w-full items-center justify-between rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-3 font-mono text-xs text-[var(--ls-foreground)] outline-none transition-colors hover:bg-[var(--ls-border)]/50 focus-visible:border-white/40">
+              <button className="flex h-9 w-full items-center justify-between rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-3 font-mono text-xs text-[var(--ls-foreground)] outline-none transition-colors hover:bg-[var(--ls-border)]/50 focus-visible:border-neutral-50/40">
                 <span className="flex items-center gap-2">
                   <span className="inline-flex h-5 w-5 items-center justify-center">
                     <PixelSpinner
@@ -1634,7 +1729,7 @@ export function SpinnerPlayground() {
                     onChange={(e) => setPatternQuery(e.target.value)}
                     placeholder="Search patterns…"
                     autoFocus
-                    className="h-8 w-full rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-2.5 pr-8 font-mono text-xs text-[var(--ls-foreground)] placeholder:text-[var(--ls-muted-foreground)] outline-none focus:border-white/40"
+                    className="h-8 w-full rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-2.5 pr-8 font-mono text-xs text-[var(--ls-foreground)] placeholder:text-[var(--ls-muted-foreground)] outline-none focus:border-neutral-50/40"
                   />
                   {patternQuery && (
                     <button
@@ -1737,7 +1832,7 @@ export function SpinnerPlayground() {
                           className={
                             "group flex flex-col items-center justify-center rounded-lg border p-2 transition-colors " +
                             (active
-                              ? "border-white/40 bg-[var(--ls-border)]/40"
+                              ? "border-neutral-50/40 bg-[var(--ls-border)]/40"
                               : "border-[var(--ls-border)] bg-[var(--ls-card)]/60 hover:bg-[var(--ls-border)]/30")
                           }
                         >
@@ -1763,9 +1858,11 @@ export function SpinnerPlayground() {
         </ControlGroup>
 
         <ControlGroup label="Color">
-          <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] p-0.5">
+          <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-neutral-200/60 p-0.5 dark:bg-neutral-950/30">
             {(["gradient", "preset"] as const).map((m) => {
-              const active = colorMode === m;
+              // A custom colour lives under the Preset tab.
+              const active =
+                colorMode === m || (m === "preset" && colorMode === "custom");
               return (
                 <button
                   key={m}
@@ -1773,7 +1870,7 @@ export function SpinnerPlayground() {
                   className={
                     "flex-1 rounded px-2 py-1 text-[11px] font-medium capitalize transition-colors " +
                     (active
-                      ? "bg-black/10 text-[var(--ls-foreground)] dark:bg-white/10"
+                      ? "bg-[var(--ls-card)] text-[var(--ls-foreground)] shadow-[0_1px_2px_0_oklch(0.145_0_0/0.08)] dark:bg-neutral-700/70 dark:shadow-[0_1px_2px_0_oklch(0.145_0_0/0.4)]"
                       : "text-[var(--ls-muted-foreground)] hover:text-[var(--ls-foreground)]")
                   }
                 >
@@ -1784,14 +1881,16 @@ export function SpinnerPlayground() {
           </div>
 
           <div className="min-h-[148px]">
-          {colorMode === "preset" && (
+          {(colorMode === "preset" || colorMode === "custom") && (
+            <>
             <div className="mt-3 grid grid-cols-6 gap-2">
               {PRESETS.map((p) => {
-                const active = presetId === p.id;
+                const active = colorMode === "preset" && presetId === p.id;
                 return (
                   <button
                     key={p.id}
                     onClick={() => {
+                      setColorMode("preset");
                       setPresetId(p.id);
                       if (p.builtin) setColor(p.builtin);
                     }}
@@ -1808,6 +1907,76 @@ export function SpinnerPlayground() {
                 );
               })}
             </div>
+
+            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+              Custom
+            </p>
+            <div className="mt-2 grid grid-cols-6 gap-2">
+              <ColorPickerPopover
+                value={customColor}
+                presets={[]}
+                onChange={(v) => {
+                  customPickedRef.current = true;
+                  setColorMode("custom");
+                  setCustomColor(v);
+                }}
+                onOpenChange={(open) => {
+                  if (open) {
+                    customPickedRef.current = false;
+                  } else if (customPickedRef.current) {
+                    customPickedRef.current = false;
+                    saveCustomColor(customColor);
+                  }
+                }}
+                trigger={
+                  <button
+                    type="button"
+                    aria-label="Pick a custom color"
+                    title="Pick a custom color"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-dashed border-[var(--ls-border)] text-[var(--ls-muted-foreground)] transition-colors hover:border-[var(--ls-foreground)]/40 hover:text-[var(--ls-foreground)]"
+                  >
+                    <Plus className="size-4" />
+                  </button>
+                }
+              />
+              {customColorSlots
+                .filter((c): c is string => !!c)
+                .map((hex) => {
+                  const active =
+                    colorMode === "custom" &&
+                    customColor.toLowerCase() === hex.toLowerCase();
+                  return (
+                    <div key={hex} className="group/swatch relative h-8 w-8">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setColorMode("custom");
+                          setCustomColor(hex);
+                        }}
+                        aria-label={`Custom color ${hex}`}
+                        title={hex.toUpperCase()}
+                        className={
+                          "h-8 w-8 rounded-md transition-transform " +
+                          (active
+                            ? "scale-110 ring-2 ring-[var(--ls-foreground)] ring-offset-2 ring-offset-[var(--ls-card)]"
+                            : "opacity-80 hover:opacity-100")
+                        }
+                        style={{ background: hex }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeCustomColor(hex)}
+                        aria-label={`Remove ${hex}`}
+                        title="Remove"
+                        className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full border border-[var(--ls-border)] bg-[var(--ls-card)] text-[var(--ls-muted-foreground)] opacity-0 transition-opacity hover:text-[var(--ls-foreground)] focus-visible:opacity-100 group-hover/swatch:opacity-100"
+                      >
+                        <X className="size-2.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+            </div>
+            </>
           )}
 
 
@@ -1818,7 +1987,7 @@ export function SpinnerPlayground() {
                 onOpenChange={setGradientPickerOpen}
               >
                 <PopoverTrigger asChild>
-                  <button className="flex h-9 w-full items-center justify-between rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-3 text-xs text-[var(--ls-foreground)] outline-none transition-colors hover:bg-[var(--ls-border)]/50 focus-visible:border-white/40">
+                  <button className="flex h-9 w-full items-center justify-between rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-3 text-xs text-[var(--ls-foreground)] outline-none transition-colors hover:bg-[var(--ls-border)]/50 focus-visible:border-neutral-50/40">
                     <span className="flex items-center gap-2">
                       <span
                         className="h-4 w-6 rounded"
@@ -1855,8 +2024,8 @@ export function SpinnerPlayground() {
                           className={
                             "group flex flex-col items-center gap-1.5 rounded-lg border p-2 transition-colors " +
                             (active
-                              ? "border-white/40"
-                              : "border-[var(--ls-border)] hover:border-white/20")
+                              ? "border-neutral-50/40"
+                              : "border-[var(--ls-border)] hover:border-neutral-50/20")
                           }
                         >
                           <span
@@ -1917,7 +2086,7 @@ export function SpinnerPlayground() {
                   type="button"
                   aria-label="Pick canvas color"
                   title="Pick canvas color"
-                  className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-md border border-white/15 shadow-inner ring-1 ring-black/30 transition-transform hover:scale-105"
+                  className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-md border border-neutral-50/15 shadow-inner ring-1 ring-neutral-950/30 transition-transform hover:scale-105"
                   style={{ background: resolvedCanvasBg }}
                 />
               }
@@ -1938,7 +2107,7 @@ export function SpinnerPlayground() {
         </ControlGroup>
 
         <ControlGroup label="Animation Style">
-          <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] p-0.5">
+          <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-neutral-200/60 p-0.5 dark:bg-neutral-950/30">
             {(["pixels", "wavy"] as const).map((a) => {
               const active = animation === a;
               const disabled = a === "pixels" && shape === "lines";
@@ -1955,7 +2124,7 @@ export function SpinnerPlayground() {
                     (disabled
                       ? "cursor-not-allowed text-[var(--ls-muted-foreground)]/40"
                       : active
-                        ? "bg-black/10 text-[var(--ls-foreground)] dark:bg-white/10"
+                        ? "bg-[var(--ls-card)] text-[var(--ls-foreground)] shadow-[0_1px_2px_0_oklch(0.145_0_0/0.08)] dark:bg-neutral-700/70 dark:shadow-[0_1px_2px_0_oklch(0.145_0_0/0.4)]"
                         : "text-[var(--ls-muted-foreground)] hover:text-[var(--ls-foreground)]")
                   }
                 >
@@ -2034,7 +2203,7 @@ export function SpinnerPlayground() {
 
 
         <ControlGroup label="Shape">
-          <div className="grid grid-cols-8 gap-1 rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] p-1">
+          <div className="grid grid-cols-8 gap-1 rounded-md border border-[var(--ls-border)] bg-neutral-200/60 p-1 dark:bg-neutral-950/30">
             {SHAPES.map((s) => {
               const active = shape === s.id;
               return (
@@ -2049,7 +2218,7 @@ export function SpinnerPlayground() {
                   className={
                     "flex aspect-square items-center justify-center rounded transition-colors " +
                     (active
-                      ? "bg-black/10 dark:bg-white/10"
+                      ? "bg-[var(--ls-card)] shadow-[0_1px_2px_0_oklch(0.145_0_0/0.08)] dark:bg-neutral-700/70 dark:shadow-[0_1px_2px_0_oklch(0.145_0_0/0.4)]"
                       : "hover:bg-[var(--ls-border)]/40")
                   }
                 >
@@ -2071,7 +2240,7 @@ export function SpinnerPlayground() {
         <ControlGroup label="Grid">
           <Popover open={gridPickerOpen} onOpenChange={setGridPickerOpen}>
             <PopoverTrigger asChild>
-              <button className="flex h-9 w-full items-center justify-between rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-3 font-mono text-xs text-[var(--ls-foreground)] outline-none transition-colors hover:bg-[var(--ls-border)]/50 focus-visible:border-white/40">
+              <button className="flex h-9 w-full items-center justify-between rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-3 font-mono text-xs text-[var(--ls-foreground)] outline-none transition-colors hover:bg-[var(--ls-border)]/50 focus-visible:border-neutral-50/40">
                 <span>
                   {effectiveRows}×{effectiveCols}
                 </span>
@@ -2092,8 +2261,8 @@ export function SpinnerPlayground() {
                     className={
                       "rounded-md border px-1 py-1 font-mono text-[10px] tabular-nums transition-colors " +
                       (active
-                        ? "border-white/40 bg-[var(--ls-border)]/50 text-[var(--ls-foreground)]"
-                        : "border-[var(--ls-border)] bg-[var(--ls-card)] text-[var(--ls-muted-foreground)] hover:border-white/20 hover:text-[var(--ls-foreground)]")
+                        ? "border-neutral-50/40 bg-[var(--ls-border)]/50 text-[var(--ls-foreground)]"
+                        : "border-[var(--ls-border)] bg-[var(--ls-card)] text-[var(--ls-muted-foreground)] hover:border-neutral-50/20 hover:text-[var(--ls-foreground)]")
                     }
                     title={`Set grid to ${n}×${n}`}
                   >
@@ -2122,8 +2291,8 @@ export function SpinnerPlayground() {
                       className={
                         "rounded-md border px-2 py-1.5 font-mono text-[11px] transition-colors " +
                         (active
-                          ? "border-white/40 bg-[var(--ls-border)]/40 text-[var(--ls-foreground)]"
-                          : "border-[var(--ls-border)] text-[var(--ls-muted-foreground)] hover:border-white/20 hover:text-[var(--ls-foreground)]")
+                          ? "border-neutral-50/40 bg-[var(--ls-border)]/40 text-[var(--ls-foreground)]"
+                          : "border-[var(--ls-border)] text-[var(--ls-muted-foreground)] hover:border-neutral-50/20 hover:text-[var(--ls-foreground)]")
                       }
                     >
                       {g.rows}×{g.cols}
@@ -2997,7 +3166,7 @@ function GridNumberInput({
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
-        className="w-12 rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-1.5 py-1 text-center font-mono text-xs text-[var(--ls-foreground)] outline-none focus:border-white/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-12 rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-1.5 py-1 text-center font-mono text-xs text-[var(--ls-foreground)] outline-none focus:border-neutral-50/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
     </label>
   );
@@ -3025,7 +3194,7 @@ function GradientStop({
             <button
               type="button"
               aria-label={`${label} color`}
-              className="relative h-6 w-6 shrink-0 cursor-pointer overflow-hidden rounded-md border border-white/30 transition-transform hover:scale-105"
+              className="relative h-6 w-6 shrink-0 cursor-pointer overflow-hidden rounded-md border border-neutral-50/30 transition-transform hover:scale-105"
               style={{ background: value }}
             />
           }
@@ -3034,7 +3203,7 @@ function GradientStop({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           spellCheck={false}
-          className="w-full rounded border border-[var(--ls-border)] bg-[var(--ls-card)] px-1.5 py-1 font-mono text-[10px] text-[var(--ls-foreground)] outline-none focus:border-white/40"
+          className="w-full rounded border border-[var(--ls-border)] bg-[var(--ls-card)] px-1.5 py-1 font-mono text-[10px] text-[var(--ls-foreground)] outline-none focus:border-neutral-50/40"
         />
       </div>
     </div>
@@ -3077,8 +3246,8 @@ function DirectionPad({
               className={
                 "flex h-7 w-7 items-center justify-center rounded-md border transition-colors " +
                 (active
-                  ? "border-white/40 bg-[var(--ls-border)]/50 text-[var(--ls-foreground)]"
-                  : "border-[var(--ls-border)] bg-[var(--ls-card)]/60 text-[var(--ls-muted-foreground)] hover:border-white/20 hover:text-[var(--ls-foreground)]")
+                  ? "border-neutral-50/40 bg-[var(--ls-border)]/50 text-[var(--ls-foreground)]"
+                  : "border-[var(--ls-border)] bg-[var(--ls-card)]/60 text-[var(--ls-muted-foreground)] hover:border-neutral-50/20 hover:text-[var(--ls-foreground)]")
               }
             >
               {c.icon}
@@ -3097,7 +3266,7 @@ function ControlGroup({
   children: React.ReactNode;
 }) {
   return (
-    <div className="group/control space-y-2 rounded-lg border border-[var(--ls-border)] bg-[var(--ls-card)] p-3 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] dark:bg-transparent dark:bg-gradient-to-b backdrop-blur-sm transition-colors hover:border-[var(--ls-border)] dark:border-[var(--ls-border)]/70 dark:from-white/[0.05] dark:to-white/[0.015] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_1px_2px_0_rgba(0,0,0,0.25)]">
+    <div className="group/control space-y-2 rounded-lg border border-[var(--ls-border)] bg-neutral-100/80 p-3 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] backdrop-blur-sm transition-colors hover:border-[var(--ls-border)] dark:border-[var(--ls-border)]/70 dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)]">
       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
         {label}
       </p>
@@ -3159,7 +3328,7 @@ function SliderControl({
         : "oklch(0.66 0.27 5)"
     : "var(--ls-foreground)";
   const thumbShadow = levelTint
-    ? `0 0 0 2px ${fillColor}33, 0 1px 3px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.9)`
+    ? `0 0 0 2px ${fillColor}33, 0 1px 3px oklch(0.145 0 0 / 0.5), 0 0 0 1px oklch(0.145 0 0 / 0.15), inset 0 1px 0 oklch(0.985 0 0 / 0.9)`
     : undefined;
 
   const filledMV = useMotionValue(filled);
@@ -3198,13 +3367,13 @@ function SliderControl({
   );
 
   return (
-    <div className="space-y-2 rounded-lg border border-[var(--ls-border)] bg-[var(--ls-card)] p-3 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] dark:bg-transparent dark:bg-gradient-to-b transition-colors hover:border-[var(--ls-border)] dark:border-[var(--ls-border)]/70 dark:from-white/[0.05] dark:to-white/[0.015] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_1px_2px_0_rgba(0,0,0,0.25)]">
+    <div className="space-y-2 rounded-lg border border-[var(--ls-border)] bg-neutral-100/80 p-3 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] transition-colors hover:border-[var(--ls-border)] dark:border-[var(--ls-border)]/70 dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)]">
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
           {label}
         </p>
         {editable ? (
-          <div className="flex items-center gap-0.5 rounded border border-[var(--ls-border)] bg-[var(--ls-card)] px-1.5 py-0.5 font-mono text-xs tabular-nums text-[var(--ls-foreground)] focus-within:border-white/40">
+          <div className="flex items-center gap-0.5 rounded border border-[var(--ls-border)] bg-[var(--ls-card)] px-1.5 py-0.5 font-mono text-xs tabular-nums text-[var(--ls-foreground)] focus-within:border-neutral-50/40">
             <input
               type="number"
               min={min}
@@ -3249,7 +3418,7 @@ function SliderControl({
                 width: fillWidth,
                 backgroundColor: fillColor,
                 boxShadow:
-                  "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.18)",
+                  "inset 0 1px 0 oklch(0.985 0 0 / 0.35), inset 0 -1px 0 oklch(0.145 0 0 / 0.18)",
                 transition: "background-color 180ms ease-out",
               }}
             />
@@ -3280,7 +3449,7 @@ function SliderControl({
                 ? ({ ["--lvl-thumb-shadow" as string]: thumbShadow } as React.CSSProperties)
                 : undefined
             }
-            className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#fafafa] [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-black/15 [&::-webkit-slider-thumb]:shadow-[var(--lvl-thumb-shadow)] [&::-webkit-slider-thumb]:transition-[transform,box-shadow] [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:active:scale-95 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#fafafa] [&::-moz-range-thumb]:shadow-md"
+            className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#fafafa] [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-neutral-950/15 [&::-webkit-slider-thumb]:shadow-[var(--lvl-thumb-shadow)] [&::-webkit-slider-thumb]:transition-[transform,box-shadow] [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:active:scale-95 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#fafafa] [&::-moz-range-thumb]:shadow-md"
           />
         </div>
       ) : (
@@ -3294,7 +3463,7 @@ function SliderControl({
           style={{
             background: `linear-gradient(to right, var(--ls-foreground) 0%, var(--ls-foreground) ${filled}%, var(--ls-border) ${filled}%, var(--ls-border) 100%)`,
           }}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-white [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#fafafa] [&::-webkit-slider-thumb]:shadow-[0_1px_3px_rgba(0,0,0,0.5),0_0_0_1px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.9)] [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-black/15 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#fafafa] [&::-moz-range-thumb]:shadow-md"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-neutral-50 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#fafafa] [&::-webkit-slider-thumb]:shadow-[0_1px_3px_oklch(0.145_0_0/0.5),0_0_0_1px_oklch(0.145_0_0/0.15),inset_0_1px_0_oklch(0.985_0_0/0.9)] [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-neutral-950/15 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#fafafa] [&::-moz-range-thumb]:shadow-md"
         />
       )}
       {endLabels && (

@@ -51,14 +51,19 @@ function SpinnerCard({ spinner, shape }: { spinner: FreeSpinner; shape: CellShap
   return (
     // content-visibility keeps a card scrolled out of view out of rendering,
     // its keyframes included; the intrinsic size is the card's real height.
-    <li className="group relative flex flex-col gap-1.5 rounded-xl border bg-card p-2 transition-colors duration-200 hover:border-foreground/20 [content-visibility:auto] [contain-intrinsic-size:auto_166px]">
-      <div className="flex h-[132px] items-center justify-center gap-2 rounded-lg border bg-gradient-to-b from-muted/40 to-muted">
+    // bg is the solid equivalent of neutral-100/40 over the light page:
+    // 0.985 + 0.4 * (0.97 - 0.985) = 0.979 lightness. Dark mirrors it with
+    // neutral-800/40 over the dark page: 0.19 + 0.4 * (0.269 - 0.19) = 0.222.
+    <li className="group relative flex flex-col gap-3 rounded-xl border bg-[oklch(0.979_0_0)] p-1 transition-colors duration-200 hover:border-foreground/20 dark:bg-[oklch(0.222_0_0)] [content-visibility:auto] [contain-intrinsic-size:auto_178px]">
+      {/* Same frame as a /blocks card. Concentric: 12px card, 5px inset
+          (1px border + 4px padding), so 12 - 5 = 7px on the preview. */}
+      <div className="flex h-[132px] items-center justify-center gap-2 rounded-[7px] border bg-gradient-to-b from-muted/40 to-muted shadow-[0_1px_2px_0_oklch(0.205_0_0/0.04),0_1px_1px_0_oklch(0.205_0_0/0.03)] dark:shadow-none">
         <span className="inline-flex items-center justify-center" style={{ padding: SIZE / 4 }}>
           <CssSpinner pattern={spinner.pattern} size={SIZE} shape={shape} />
         </span>
         <span className="text-[14px] text-foreground/50">{wordFor(spinner.name)}</span>
       </div>
-      <div className="flex items-center gap-2 pl-1">
+      <div className="flex items-center gap-2 px-1 pb-1">
         <p className="truncate text-[12px] text-foreground/50">{spinner.label}</p>
         {/* Shown on hover where there is hover; always there on touch. */}
         <CopyIconButton

@@ -101,7 +101,7 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   --edge: var(--border);
-  --pattern-fg: oklch(0 0 0 / 0.1);
+  --pattern-fg: oklch(0.145 0 0 / 0.1);
   --d2-flash-gradient: radial-gradient(circle at center, oklch(0.748 0.238 144.1) 0%, oklch(0.596 0.23 284.9) 27%, oklch(0.701 0.194 37.1) 57%, oklch(0.616 0.244 341) 75%, oklch(0.447 0.105 246.8) 100%);
   --d2-blue-gradient: linear-gradient(135deg, oklch(0.596 0.23 284.9) 0%, oklch(0.616 0.244 341) 50%, oklch(0.701 0.194 37.1) 100%);
   --chart-background: oklch(0.995 0 0);
@@ -148,7 +148,7 @@
   --border: oklch(0.291 0 0);
   /* Translucent, not a fixed grey: 0.18 sat below --background and --card,
      so control outlines (radio, checkbox, input) vanished on either. */
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(0.985 0 0 / 15%);
   --ring: oklch(0.65 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -164,7 +164,7 @@
   --sidebar-border: oklch(0.291 0 0);
   --sidebar-ring: oklch(0.65 0 0);
   --edge: var(--border);
-  --pattern-fg: oklch(1 0 0 / 0.1);
+  --pattern-fg: oklch(0.985 0 0 / 0.1);
   --d2-flash-gradient: linear-gradient(270deg, oklch(0.8303 0.1245 219.879) 0%, oklch(0.917 0.182 136.7) 18%, oklch(0.958 0.102 101.5) 35%, oklch(0.806 0.128 352.2) 55%, oklch(0.735 0.171 304.6) 75%, oklch(0.8303 0.1245 219.879) 100%);
   --d2-blue-gradient: linear-gradient(135deg, oklch(0.82 0.105 235.7) 0%, oklch(0.8303 0.1245 219.879) 50%, oklch(0.899 0.059 233.6) 100%);
   --chart-background: oklch(0.145 0 0);
@@ -643,7 +643,19 @@
   --ls-paint-green: var(--ls-crimson);
 }
 
-.dark .luminous-spinners {
+/* A `.dark` island inside a light-theme card (the landing demos). The --ls
+   tokens above resolved against the light theme on the card, so re-resolve
+   them here against the island's dark tokens. */
+.luminous-spinners .dark {
+  --ls-foreground: var(--foreground);
+  --ls-muted-foreground: var(--muted-foreground);
+  --ls-card: var(--card);
+  --ls-border: var(--border);
+  --ls-code-bg: var(--muted);
+}
+
+.dark .luminous-spinners,
+.luminous-spinners .dark {
   --ls-cell-off: radial-gradient(
     circle at 35% 30%,
     oklch(1 0 0 / 0.06),
@@ -664,7 +676,8 @@
     0 28px 56px -20px rgba(0, 0, 0, 0.2),
     0 10px 22px -12px rgba(0, 0, 0, 0.12);
 }
-.dark .luminous-spinners .chip-body {
+.dark .luminous-spinners .chip-body,
+.luminous-spinners .dark .chip-body {
   background: radial-gradient(140% 120% at 50% -10%, #2a2a2a 0%, #1a1a1a 50%, #0d0d0d 100%);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
@@ -679,7 +692,8 @@
     inset 0 0.5px 0 0 rgba(255, 255, 255, 0.7),
     0 0 0 0.5px rgba(0, 0, 0, 0.15);
 }
-.dark .luminous-spinners .chip-stud {
+.dark .luminous-spinners .chip-stud,
+.luminous-spinners .dark .chip-stud {
   background: radial-gradient(circle at 50% 30%, #161616 0%, #050505 70%);
   box-shadow:
     inset 0 0.5px 0 0 rgba(255, 255, 255, 0.08),
@@ -705,7 +719,8 @@
     inset 0 0 0 1px rgba(0, 0, 0, 0.3),
     0 1px 0 0 rgba(255, 255, 255, 0.85);
 }
-.dark .luminous-spinners .chip-panel {
+.dark .luminous-spinners .chip-panel,
+.luminous-spinners .dark .chip-panel {
   background: radial-gradient(120% 110% at 50% 0%, #1a1a1a 0%, #0a0a0a 60%, #050505 100%);
   box-shadow:
     inset 0 1px 1px 0 rgba(0, 0, 0, 0.55),

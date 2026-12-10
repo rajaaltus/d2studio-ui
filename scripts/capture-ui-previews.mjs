@@ -1,6 +1,8 @@
 // Card art for the /components shelf: one screenshot per primitive, taken off
-// this site's own /preview/<name>?type=example route and written to
-// public/ui/<name>.jpg.
+// this site's own /preview/<name>?type=example route, once per theme: the dark
+// shot to public/ui/<name>.jpg (`imageDark` in lib/blocks.ts) and the light one
+// to public/ui/<name>-light.jpg (`image`). The /components index swaps them
+// with the site theme.
 //
 //   pnpm dev                     # in another terminal; shots come off :4500
 //   pnpm ui:previews             # only what is missing
@@ -11,7 +13,7 @@
 // installed Chrome, one reused page.
 
 import { existsSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { chromium } from "playwright-core";
@@ -59,9 +61,18 @@ const args = process.argv.slice(2);
 const force = args.includes("--force");
 const only = args.filter((a) => !a.startsWith("--"));
 
+const THEMES = ["dark", "light"];
+// The dark shot keeps whatever file the entry already points at (id-card's is
+// hashed); the light one is always <name>-light.jpg.
+const fileFor = (b, theme) =>
+  theme === "light"
+    ? `${b.name}-light.jpg`
+    : basename(b.imageDark ?? b.image ?? `/ui/${b.name}.jpg`);
+
 const targets = BLOCK_LIBRARY.filter((b) => b.shelf === "components")
   .filter((b) => only.length === 0 || only.includes(b.name))
-  .filter((b) => force || only.length > 0 || !existsSync(join(OUT, `${b.name}.jpg`)));
+  .flatMap((b) => THEMES.map((theme) => ({ name: b.name, theme, file: fileFor(b, theme) })))
+  .filter(({ file }) => force || only.length > 0 || !existsSync(join(OUT, file)));
 
 if (targets.length === 0) {
   console.log("nothing to capture — every component already has card art");
@@ -72,24 +83,27 @@ mkdirSync(OUT, { recursive: true });
 console.log(`capturing ${targets.length} previews from ${ORIGIN}`);
 
 const browser = await chromium.launch({ channel: "chrome" });
-// A page per frame, since the scale factor is fixed per context. The tight
-// frame gets a higher factor so every card comes out about the same width.
+// A page per frame and theme, since the scale factor and colour scheme are
+// fixed per context. The tight frame gets a higher factor so every card comes
+// out about the same width.
 const pages = {};
-for (const [key, f] of Object.entries(FRAMES)) {
-  const context = await browser.newContext({
-    viewport: f.viewport,
-    deviceScaleFactor: f.scale,
-    colorScheme: "dark",
-    reducedMotion: "reduce",
-  });
-  pages[key] = await context.newPage();
+for (const theme of THEMES) {
+  for (const [key, f] of Object.entries(FRAMES)) {
+    const context = await browser.newContext({
+      viewport: f.viewport,
+      deviceScaleFactor: f.scale,
+      colorScheme: theme,
+      reducedMotion: "reduce",
+    });
+    pages[`${theme}:${key}`] = await context.newPage();
+  }
 }
 
 const failed = [];
-for (const { name } of targets) {
+for (const { name, theme, file } of targets) {
   try {
-    const page = pages[WIDE.has(name) ? "wide" : TIGHT.has(name) ? "tight" : "default"];
-    await page.goto(`${ORIGIN}/preview/${name}?type=example&theme=dark`, {
+    const page = pages[`${theme}:${WIDE.has(name) ? "wide" : TIGHT.has(name) ? "tight" : "default"}`];
+    await page.goto(`${ORIGIN}/preview/${name}?type=example&theme=${theme}`, {
       waitUntil: "networkidle",
     });
     // Next's dev indicator sits in the corner of every frame otherwise.
@@ -109,11 +123,11 @@ for (const { name } of targets) {
     }
     await page.waitForTimeout(500);
 
-    await page.screenshot({ path: join(OUT, `${name}.jpg`), type: "jpeg", quality: 82 });
-    console.log(`  ✓ ${name}`);
+    await page.screenshot({ path: join(OUT, file), type: "jpeg", quality: 82 });
+    console.log(`  ✓ ${name} (${theme})`);
   } catch (err) {
-    failed.push(name);
-    console.log(`  ✗ ${name}: ${err.message.split("\n")[0]}`);
+    failed.push(`${name} (${theme})`);
+    console.log(`  ✗ ${name} (${theme}): ${err.message.split("\n")[0]}`);
   }
 }
 

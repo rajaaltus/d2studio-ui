@@ -219,7 +219,9 @@ export function SpinnerMorph() {
       </div>
 
       {/* ── Interactive demo ── Controls on the left, spinner gallery right. */}
-      <div className="grid grid-cols-1 border-t border-[var(--ls-border)] lg:grid-cols-2">
+      {/* Demo and footer are always dark (`.dark` island); the CTA above
+          follows the site theme. */}
+      <div className="dark grid grid-cols-1 border-t border-[var(--ls-border)] bg-background text-foreground lg:grid-cols-2">
         {/* Controls — left */}
         <div className="order-2 flex flex-col justify-center px-6 py-8 lg:order-1 lg:border-r lg:border-[var(--ls-border)] lg:px-10">
           <div className="mx-auto w-full max-w-[21rem] space-y-4">
@@ -317,7 +319,7 @@ export function SpinnerMorph() {
               <line
                 key={`trace-${i}`}
                 {...l}
-                className="text-black/25 dark:text-white/15"
+                className="text-neutral-950/25 dark:text-neutral-50/15"
                 stroke="currentColor"
                 strokeWidth="1.25"
               />
@@ -395,7 +397,7 @@ export function SpinnerMorph() {
       />
 
       {/* Footer — a quiet link out to the full spinner playground. */}
-      <div className="flex justify-center border-t border-[var(--ls-border)] px-6 py-5">
+      <div className="dark flex justify-center border-t border-[var(--ls-border)] bg-background px-6 py-5">
         <TryYoursLink />
       </div>
     </div>
@@ -446,7 +448,7 @@ function TryYoursLink() {
             exit={popExit}
           >
             {/* A small card springs up with a live spinner inside. */}
-            <div className="flex h-24 w-48 items-center justify-center rounded-lg border border-[var(--ls-border)] bg-[#0c0c0c] shadow-2xl dark:border-white/15">
+            <div className="flex h-24 w-48 items-center justify-center rounded-lg border border-[var(--ls-border)] bg-[#0c0c0c] shadow-2xl dark:border-neutral-50/15">
               <PixelSpinner
                 pattern={preview.pattern}
                 color="violet"

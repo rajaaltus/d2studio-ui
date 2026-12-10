@@ -412,7 +412,9 @@ export function CosmoMorph() {
 
       {/* ── Interactive demo ── A clearly secondary block beneath the CTA:
           controls on the left, particle canvas on the right. */}
-      <div className="grid grid-cols-1 border-t border-[var(--ls-border)] lg:grid-cols-2">
+      {/* Demo and footer are always dark (`.dark` island); the CTA above
+          follows the site theme. */}
+      <div className="dark grid grid-cols-1 border-t border-[var(--ls-border)] bg-background text-foreground lg:grid-cols-2">
         {/* Controls — left */}
         <div className="order-2 flex flex-col justify-center px-6 py-8 lg:order-1 lg:border-r lg:border-[var(--ls-border)] lg:px-10">
           <div className="mx-auto w-full max-w-[21rem] space-y-4">
@@ -503,7 +505,7 @@ export function CosmoMorph() {
       />
 
       {/* Footer — a quiet link out to the full Cosmo playground. */}
-      <div className="flex justify-center border-t border-[var(--ls-border)] px-6 py-5">
+      <div className="dark flex justify-center border-t border-[var(--ls-border)] bg-background px-6 py-5">
         <TryYoursLink />
       </div>
     </div>

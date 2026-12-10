@@ -8,24 +8,15 @@ export type DocsNavGroup = {
   items: { id: string; label: string }[];
 };
 
+export type DocsRailItem = { id: string; label: string; icon: React.ReactNode };
+
 // How far below the viewport top a heading must pass to count as "reading it":
 // the sticky header is 64px, plus a little air.
 const READ_LINE = 120;
 
-/**
- * Sidebar with a scroll-spy. The active marker is one bar on the rail that
- * slides between links (transform + height, measured) rather than a border
- * that blinks from one link to the next — the eye can follow where it went.
- */
-export function DocsNav({ groups }: { groups: DocsNavGroup[] }) {
-  const ids = React.useMemo(
-    () => groups.flatMap((g) => g.items.map((i) => i.id)),
-    [groups],
-  );
+/** The id of the section being read: the last heading above the read line. */
+function useScrollSpy(ids: string[]) {
   const [active, setActive] = React.useState(ids[0]);
-  const navRef = React.useRef<HTMLElement>(null);
-  const barRef = React.useRef<HTMLSpanElement>(null);
-  const placed = React.useRef(false);
 
   React.useEffect(() => {
     let frame = 0;
@@ -58,41 +49,68 @@ export function DocsNav({ groups }: { groups: DocsNavGroup[] }) {
     };
   }, [ids]);
 
-  React.useLayoutEffect(() => {
-    const nav = navRef.current;
-    const bar = barRef.current;
-    const link = nav?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-    if (!nav || !bar || !link) return;
+  return active;
+}
 
-    const navTop = nav.getBoundingClientRect().top;
-    const { top, height } = link.getBoundingClientRect();
+/**
+ * Slides one marker to the active link (transform + height, measured) instead
+ * of a highlight that blinks from one link to the next, so the eye can follow
+ * where it went. First placement lands without a tween.
+ */
+function useSlidingMarker(active: string) {
+  const containerRef = React.useRef<HTMLElement>(null);
+  const markerRef = React.useRef<HTMLSpanElement>(null);
+  const placed = React.useRef(false);
+
+  React.useLayoutEffect(() => {
+    const container = containerRef.current;
+    const marker = markerRef.current;
+    const link = container?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (!container || !marker || !link) return;
+
+    // An absolute child's top:0 sits inside the border, so take the border off.
+    const top =
+      link.getBoundingClientRect().top -
+      container.getBoundingClientRect().top -
+      container.clientTop;
     const write = () => {
-      bar.style.transform = `translateY(${top - navTop}px)`;
-      bar.style.height = `${height}px`;
-      bar.style.opacity = "1";
+      marker.style.transform = `translateY(${top}px)`;
+      marker.style.height = `${link.offsetHeight}px`;
+      marker.style.opacity = "1";
     };
 
-    // First placement lands without a tween, or the bar flies in from the top.
     if (placed.current) {
       write();
     } else {
-      const prev = bar.style.transition;
-      bar.style.transition = "none";
+      const prev = marker.style.transition;
+      marker.style.transition = "none";
       write();
-      void bar.offsetHeight;
-      bar.style.transition = prev;
+      void marker.offsetHeight;
+      marker.style.transition = prev;
       placed.current = true;
     }
   }, [active]);
 
+  return { containerRef, markerRef };
+}
+
+/** Grouped table of contents on a hairline rail. Used for "On this page". */
+export function DocsNav({ groups }: { groups: DocsNavGroup[] }) {
+  const ids = React.useMemo(
+    () => groups.flatMap((g) => g.items.map((i) => i.id)),
+    [groups],
+  );
+  const active = useScrollSpy(ids);
+  const { containerRef, markerRef } = useSlidingMarker(active);
+
   return (
     <nav
-      ref={navRef}
+      ref={containerRef}
       aria-label="Documentation"
       className="relative space-y-7 border-l text-sm"
     >
       <span
-        ref={barRef}
+        ref={markerRef}
         aria-hidden
         className="docs-nav-bar pointer-events-none absolute -left-px top-0 w-px bg-foreground opacity-0"
       />
@@ -125,6 +143,57 @@ export function DocsNav({ groups }: { groups: DocsNavGroup[] }) {
           </ul>
         </div>
       ))}
+    </nav>
+  );
+}
+
+/**
+ * Flat icon rail in one bordered container, no group headings. The active row
+ * gets a blue pill that slides between links.
+ */
+export function DocsRail({ items }: { items: DocsRailItem[] }) {
+  const ids = React.useMemo(() => items.map((i) => i.id), [items]);
+  const active = useScrollSpy(ids);
+  const { containerRef, markerRef } = useSlidingMarker(active);
+
+  return (
+    <nav
+      ref={containerRef}
+      aria-label="Documentation"
+      // Fill is neutral-100/60 written solid over the page.
+      // Light: 0.985 + 0.6 × (0.97 − 0.985) = 0.976.
+      // Dark mirrors it with neutral-800 over the dark page:
+      // 0.19 + 0.6 × (0.269 − 0.19) = 0.237.
+      className="relative rounded-xl border bg-[oklch(0.976_0_0)] p-1.5 text-sm dark:bg-[oklch(0.237_0_0)]"
+    >
+      <span
+        ref={markerRef}
+        aria-hidden
+        className="docs-nav-bar pointer-events-none absolute inset-x-1.5 top-0 rounded-lg bg-blue-500/10 opacity-0 dark:bg-blue-400/15"
+      />
+      <ul className="relative flex flex-col gap-0.5">
+        {items.map((item) => {
+          const isActive = item.id === active;
+          return (
+            <li key={item.id} className="relative">
+              <a
+                href={`#${item.id}`}
+                data-id={item.id}
+                aria-current={isActive ? "location" : undefined}
+                className={cn(
+                  "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 transition-colors duration-150 ease-out [&_svg]:size-4 [&_svg]:shrink-0",
+                  isActive
+                    ? "text-blue-600 dark:text-blue-400"
+                    : "text-muted-foreground hover:text-foreground [&_svg]:text-muted-foreground/80",
+                )}
+              >
+                {item.icon}
+                <span className="truncate">{item.label}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

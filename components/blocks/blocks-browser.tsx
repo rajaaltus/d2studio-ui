@@ -154,7 +154,7 @@ export function BlocksBrowser({ scope = "blocks" }: { scope?: BrowserScope }) {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col border-x border-b">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col border-x border-b bg-neutral-100/40 dark:bg-neutral-900/60">
         <div className="flex w-full flex-1">
         {/* Filters sidebar */}
         <aside
@@ -166,7 +166,9 @@ export function BlocksBrowser({ scope = "blocks" }: { scope?: BrowserScope }) {
           <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col overflow-y-auto">
             {filtersOpen ? (
               <>
-                <div className="flex items-center justify-between border-b px-4 py-3.5">
+                {/* 61px, border included: the height of the search toolbar beside it
+                    (py-3 + 36px input + 1px rule), so both share one bottom rule. */}
+                <div className="flex h-[61px] shrink-0 items-center justify-between border-b px-4">
                   <span className="inline-flex items-center gap-2 text-sm font-medium">
                     <SlidersHorizontal className="size-4" />
                     Filters
