@@ -97,8 +97,6 @@ const UPLIGHT_GLOW = "oklch(0.8 0.13 70)";
  * warm white lands as warm light on the leaves rather than a red cast.
  */
 const UPLIGHT_WASH = "oklch(0.8 0.07 76)";
-/** The dark the original treatment gives the paper: walls and night sky. */
-const NIGHT_WALL = "rgb(15 11 5)";
 /**
  * Where the trunk base sits in an uplight wash's box: the box spans base -
  * reach to base + 0.2 * reach, so the base is 1 / 1.2 of the way down.
@@ -121,6 +119,27 @@ const FOLIAGE_MATRIX = [
   "0.5585 0 0 0 0.0368",
   "0.6412 0 0 0 0.0183",
   "0.7522 0 0 0 -0.0097",
+  "0 0 0 1 0",
+].join(" ");
+
+/*
+ * The trees' own night dark: their canopy ink, edges, trunks and branches
+ * (the mask's red and green). The original treatment gives the paper, and so
+ * the walls and night sky, rgb(15 11 5): the wall dark. Taken to it the trees
+ * read as holes cut in the picture, so they sit a step lighter, 12% of the
+ * way from the wall dark toward the line colour: a soft night shade the
+ * flecks and uplights still read against. Walls, sky, glass and shrubs keep
+ * the wall dark.
+ */
+const TREE_DARK = "rgb(35 34 32)";
+/**
+ * FOLIAGE_MATRIX's mapping with paper = TREE_DARK = (35.2, 34.3, 32.2) / 255
+ * in place of the wall dark; the line colour and the 80% are unchanged.
+ */
+const TREE_MATRIX = [
+  "0.4914 0 0 0 0.1183",
+  "0.5642 0 0 0 0.1118",
+  "0.6620 0 0 0 0.1000",
   "0 0 0 1 0",
 ].join(" ");
 
@@ -167,6 +186,12 @@ export function NightFilter({ id, foliage }: { id: string; foliage: string }) {
           values={FOLIAGE_MATRIX}
           result="canopy"
         />
+        <feColorMatrix
+          in="SourceGraphic"
+          type="matrix"
+          values={TREE_MATRIX}
+          result="treeCanopy"
+        />
 
         {/* Same cover math as the <img>: object-fit cover, anchored bottom centre. */}
         <feImage
@@ -179,15 +204,22 @@ export function NightFilter({ id, foliage }: { id: string; foliage: string }) {
           result="maskImage"
         />
         {/*
-          Alpha from the red channel (canopy core) plus the blue (dense ink
-          outside the canopy: glass and shrubs, mapped the same way so they go
-          dark with light frames), and from the green (edges, trunks).
+          Alpha from the red channel (canopy core), from the blue (dense ink
+          outside the canopy: glass and shrubs, mapped like the canopy so they
+          go dark with light frames, but to the wall dark), and from the green
+          (edges, trunks).
         */}
         <feColorMatrix
           in="maskImage"
           type="matrix"
-          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 1 0 0"
-          result="coreMask"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"
+          result="treeCoreMask"
+        />
+        <feColorMatrix
+          in="maskImage"
+          type="matrix"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0"
+          result="glassMask"
         />
         <feColorMatrix
           in="maskImage"
@@ -195,9 +227,9 @@ export function NightFilter({ id, foliage }: { id: string; foliage: string }) {
           values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 1 0 0 0"
           result="edgeMask"
         />
-        <feFlood floodColor={NIGHT_WALL} result="wall" />
+        <feFlood floodColor={TREE_DARK} result="treeDark" />
         <feComposite
-          in="wall"
+          in="treeDark"
           in2="edgeMask"
           operator="in"
           result="darkEdges"
@@ -205,11 +237,23 @@ export function NightFilter({ id, foliage }: { id: string; foliage: string }) {
         <feComposite in="darkEdges" in2="ink" operator="over" result="night" />
         <feComposite
           in="canopy"
-          in2="coreMask"
+          in2="glassMask"
           operator="in"
-          result="maskedCanopy"
+          result="maskedGlass"
         />
-        <feComposite in="maskedCanopy" in2="night" operator="over" />
+        <feComposite
+          in="maskedGlass"
+          in2="night"
+          operator="over"
+          result="nightGlass"
+        />
+        <feComposite
+          in="treeCanopy"
+          in2="treeCoreMask"
+          operator="in"
+          result="maskedTrees"
+        />
+        <feComposite in="maskedTrees" in2="nightGlass" operator="over" />
       </filter>
     </svg>
   );
@@ -307,7 +351,7 @@ export function NightLights({
          * between branches with a light blue wash, which the night filter
          * draws grey blue; behind branches lit warm from below, those gaps
          * read as pale holes. Where the uplight reaches, they are shaded to
-         * the wall dark (normal blend, under the light), with the wash's own
+         * the trees' own dark (normal blend, under the light), with the wash's own
          * falloff, so the lit branches stand against a dark crown and the
          * unlit top of the tree keeps its texture.
          */
@@ -344,10 +388,10 @@ export function NightLights({
               fx="0.5"
               fy={WASH_BASE}
             >
-              <stop offset="0" stopColor={NIGHT_WALL} stopOpacity="0.95" />
-              <stop offset="0.4" stopColor={NIGHT_WALL} stopOpacity="0.85" />
-              <stop offset="0.53" stopColor={NIGHT_WALL} stopOpacity="0.45" />
-              <stop offset="0.62" stopColor={NIGHT_WALL} stopOpacity="0" />
+              <stop offset="0" stopColor={TREE_DARK} stopOpacity="0.95" />
+              <stop offset="0.4" stopColor={TREE_DARK} stopOpacity="0.85" />
+              <stop offset="0.53" stopColor={TREE_DARK} stopOpacity="0.45" />
+              <stop offset="0.62" stopColor={TREE_DARK} stopOpacity="0" />
             </radialGradient>
           </defs>
           {/* treeMask is defined in the uplight layer below; both draw together. */}

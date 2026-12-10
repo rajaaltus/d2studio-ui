@@ -66,7 +66,7 @@ export const BLOCK_LIBRARY: BlockDef[] = [
     dependencies: ["lucide-react"],
     shelf: "blocks",
     image: "/blocks/footer-01-light-8434e83f.webp",
-    imageDark: "/blocks/footer-01-dark-5342777a.webp",
+    imageDark: "/blocks/footer-01-dark-1e825e3c.webp",
     status: "available",
     author: "@uxgodwin",
     version: "1.0.0",
