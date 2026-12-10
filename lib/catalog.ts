@@ -19,6 +19,8 @@ export type CatalogItem = {
   tier: "free" | "pro";
   status: "available" | "coming_soon";
   image: string;
+  /** Dark-theme art; when set, `image` is the light one. */
+  imageDark?: string;
   /**
    * How the art sits in the card's 16:9 box. A screenshot of a page section or
    * a component is shot to that shape and fills it; an illustration is shot
@@ -41,6 +43,7 @@ export const fromBlock = (b: BlockDef): CatalogItem => ({
   tier: "free",
   status: b.status === "coming_soon" ? "coming_soon" : "available",
   image: b.image || "/placeholder.svg",
+  imageDark: b.imageDark,
   fit: "cover",
   href: `/${b.shelf ?? "blocks"}/${b.name}`,
   external: false,

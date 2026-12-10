@@ -67,31 +67,36 @@ export async function ItemPage({ name, shelf }: { name: string; shelf: Shelf }) 
   );
   const previewType = hasDemo ? "example" : kind;
   const comingSoon = block.status === "coming_soon";
+  // A footer is a full-bleed page section: no gutter in the preview, and full
+  // screen pins it to the foot of the screen.
+  const fullBleed = block.categories.includes("footer");
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       <Navigation />
       <div id="main-content" tabIndex={-1} className="outline-none" />
 
-      {/* Header Section */}
-      <section className="w-full max-w-7xl border-x mx-auto px-4 lg:px-8">
-        <div className="flex items-center gap-2 py-6">
-          <h1 className="text-base font-medium font-sans">{block.title}</h1>
-          {comingSoon && <Badge variant="secondary">Code Coming Soon</Badge>}
-        </div>
-      </section>
-
       {/* Preview Section */}
       <section className="w-full">
         <PreviewWrapper
           componentName={block.name}
+          // The name leads the toolbar, before the tier tag, rather than taking
+          // a header row of its own.
+          title={
+            <>
+              <h1 className="truncate font-sans text-sm font-medium">{block.title}</h1>
+              {comingSoon && <Badge variant="secondary">Code Coming Soon</Badge>}
+            </>
+          }
           code={comingSoon ? undefined : source}
           files={comingSoon ? undefined : files}
           codeStatus={block.status}
           minHeight={`${block.previewHeight ?? 600}px`}
+          // A footer sits at the foot of the page, so full screen pins it there.
+          stageAlign={fullBleed ? "end" : "start"}
         >
           <AutoHeightFrame
-            src={`/preview/${block.name}?type=${previewType}`}
+            src={`/preview/${block.name}?type=${previewType}${fullBleed ? "&layout=bleed" : ""}`}
             title={`Preview for ${block.name}`}
             minHeight={block.previewHeight}
           />

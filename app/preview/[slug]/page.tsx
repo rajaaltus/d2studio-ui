@@ -42,6 +42,8 @@ function PreviewContent() {
     const slug = params.slug as string;
     const theme = searchParams.get("theme");
     const type = searchParams.get("type") || "component";
+    // A full-bleed section (a footer) runs edge to edge, with no gutter.
+    const bleed = searchParams.get("layout") === "bleed";
 
     useEffect(() => {
         // Handle theme from URL
@@ -111,7 +113,11 @@ function PreviewContent() {
                     // A demo is one control; centred on a muted, dotted stage it
                     // reads as a specimen lifted off the page, not more of the page.
                     ? "luminous-spinners relative isolate flex min-h-screen items-center justify-center bg-background p-4 sm:p-8"
-                    : "luminous-spinners min-h-screen bg-background p-4 sm:p-8"
+                    // Full screen in the detail page drops the gutter, so the
+                    // block runs edge to edge the way it would across a page.
+                    : bleed
+                      ? "luminous-spinners min-h-screen bg-background"
+                      : "luminous-spinners min-h-screen bg-background p-4 sm:p-8 [[data-stage-fullscreen]_&]:p-0"
             }
         >
             {type === "example" && (

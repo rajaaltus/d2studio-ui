@@ -36,17 +36,25 @@ export function BlockCard({ item }: BlockCardProps) {
     <div className="group relative flex flex-col gap-3 rounded-xl border bg-card p-2 transition-colors duration-200 hover:border-foreground/20">
       {/* Preview */}
       <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-gradient-to-b from-muted/40 to-muted">
-        <Image
-          src={item.image}
-          alt={item.title}
-          fill
-          className={cn(
-            "transition-transform duration-200 ease-out group-hover:scale-[1.02]",
-            item.fit === "contain" ? "object-contain object-center p-2" : "object-cover object-top",
-          )}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          unoptimized={item.image.endsWith(".svg")}
-        />
+        {/* With dark art the light shot hides in dark mode and the dark one shows. */}
+        {[
+          { src: item.image, theme: item.imageDark ? "dark:hidden" : "" },
+          ...(item.imageDark ? [{ src: item.imageDark, theme: "hidden dark:block" }] : []),
+        ].map(({ src, theme }) => (
+          <Image
+            key={src}
+            src={src}
+            alt={item.title}
+            fill
+            className={cn(
+              "transition-transform duration-200 ease-out group-hover:scale-[1.02]",
+              item.fit === "contain" ? "object-contain object-center p-2" : "object-cover object-top",
+              theme,
+            )}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            unoptimized={src.endsWith(".svg")}
+          />
+        ))}
 
         <CardLink item={item} className="absolute inset-0" aria-label={`Open ${item.title}`} />
 

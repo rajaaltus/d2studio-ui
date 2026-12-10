@@ -207,8 +207,17 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
                         alt=""
                         fill
                         sizes="(min-width: 640px) 360px, 100vw"
-                        className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                        className={`object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] ${b.imageDark ? "dark:hidden" : ""}`}
                       />
+                      {b.imageDark && (
+                        <Image
+                          src={b.imageDark}
+                          alt=""
+                          fill
+                          sizes="(min-width: 640px) 360px, 100vw"
+                          className="hidden object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] dark:block"
+                        />
+                      )}
                     </div>
                     <div className="p-3">
                       <p className="text-sm font-medium">{b.title}</p>
