@@ -11,6 +11,7 @@ import {
   Gem,
   Github,
   MoonStar,
+  PanelBottom,
   Sun,
   Tag,
 } from "lucide-react";
@@ -109,6 +110,12 @@ const blockCategories: BlockCategory[] = [
     slug: "dashboard",
     description: "Admin & analytics layouts",
     icon: NavIcons.dashboardicon,
+  },
+  {
+    name: "Footer",
+    slug: "footer",
+    description: "Site footers",
+    icon: PanelBottom,
   },
 ];
 

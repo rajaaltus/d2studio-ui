@@ -1,6 +1,7 @@
 import { SHELVED, type BlockDef } from "@/lib/blocks";
 import { PRO_CATALOG, type ProGroup, type ProItem } from "@/lib/pro-catalog";
 import { proHref } from "@/lib/pro";
+import { PRO_LIGHT_ART } from "@/lib/pro-light-art";
 
 // Two catalogues browse as one shelf. A free block is an entry this site
 // publishes itself; a pro item is a line in a generated mirror of another
@@ -19,6 +20,8 @@ export type CatalogItem = {
   tier: "free" | "pro";
   status: "available" | "coming_soon";
   image: string;
+  /** Dark-theme art; when set, `image` is the light one. */
+  imageDark?: string;
   /**
    * How the art sits in the card's 16:9 box. A screenshot of a page section or
    * a component is shot to that shape and fills it; an illustration is shot
@@ -41,6 +44,7 @@ export const fromBlock = (b: BlockDef): CatalogItem => ({
   tier: "free",
   status: b.status === "coming_soon" ? "coming_soon" : "available",
   image: b.image || "/placeholder.svg",
+  imageDark: b.imageDark,
   fit: "cover",
   href: `/${b.shelf ?? "blocks"}/${b.name}`,
   external: false,
@@ -50,6 +54,9 @@ export const fromBlock = (b: BlockDef): CatalogItem => ({
 /** The free items one shelf draws, in library order. */
 export const freeItemsFor = (shelf: "blocks"): CatalogItem[] =>
   SHELVED.filter((b) => b.shelf === shelf).map(fromBlock);
+
+// Pro items shot in both themes: light art in `image`, dark in `imageDark`.
+const HAS_LIGHT_ART = new Set(PRO_LIGHT_ART);
 
 export const fromProItem = (item: ProItem, source: string): CatalogItem => ({
   name: item.name,
@@ -61,7 +68,9 @@ export const fromProItem = (item: ProItem, source: string): CatalogItem => ({
   // Everything mirrored here is already shipping on pro; nothing in the pro
   // library is a placeholder, so there is no coming-soon state to carry.
   status: "available",
-  image: `/pro/${item.name}.jpg`,
+  ...(HAS_LIGHT_ART.has(item.name)
+    ? { image: `/pro/${item.name}-light.jpg`, imageDark: `/pro/${item.name}.jpg` }
+    : { image: `/pro/${item.name}.jpg` }),
   fit: item.group === "illustrations" ? "contain" : "cover",
   href: proHref(item, source),
   external: true,

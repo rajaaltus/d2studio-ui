@@ -29,7 +29,8 @@ export const metadata: Metadata = {
     "Power Chip, an animated SVG of a RAW chip powering six tiles, ready to copy and paste. Plus the full illustration library: isometric scenes, particle portraits, logos and screens.",
 };
 
-// The particle and TV cards, moved over from pro. Each ships as a full screen
+// The particle and TV cards, moved over from pro. They are drawn dark in both
+// site themes (the `dark` card). Each ships as a full screen
 // section, so the stage drops that floor (`*:min-h-0!`). The particle `source.ts` files are left out of the code
 // sheet: each is one inlined image, 100kB+ of base64 nobody reads, and the
 // install still carries it.
@@ -263,6 +264,7 @@ export default async function IllustrationPage() {
             title={item.title}
             name={item.name}
             files={item.files}
+            dark
           >
             {item.art}
           </IllustrationRow>
@@ -283,12 +285,15 @@ function IllustrationRow({
   title,
   name,
   featured = false,
+  dark = false,
   files,
   children,
 }: {
   title: string;
   name: string;
   featured?: boolean;
+  /** Always draw the card in the dark theme, whatever the site theme is. */
+  dark?: boolean;
   files: { html: string; code: string; filename: string }[];
   children: React.ReactNode;
 }) {
@@ -297,6 +302,7 @@ function IllustrationRow({
       className={cn(
         "flex flex-col overflow-hidden rounded-2xl border bg-card",
         featured && "md:col-span-2 lg:row-span-2",
+        dark && "dark text-card-foreground",
       )}
     >
       <div
@@ -307,7 +313,7 @@ function IllustrationRow({
       >
         {children}
       </div>
-      <div className="flex min-w-0 flex-col gap-3 p-4">
+      <div className="flex min-w-0 flex-col gap-3 bg-neutral-100/60 p-4 dark:bg-neutral-800/30">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-medium">{title}</h2>
           <IllustrationCodeSheet title={title} files={files} />
@@ -345,7 +351,7 @@ function ProIllustrationWall() {
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border bg-black">
+        <div className="relative overflow-hidden rounded-2xl border bg-neutral-950">
           <IllustrationReel className="block aspect-[1892/1080] w-full object-cover" />
           {/* A scrim under the button, so it reads over any frame. */}
           <div

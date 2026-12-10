@@ -34,6 +34,19 @@ export function contraAvatar(username: string): string {
 
 export const testimonials: Testimonial[] = [
   {
+    name: "Terry Carson",
+    handle: "@mrterrycarson",
+    platform: "x",
+    // TODO: swap for the reply's status URL.
+    href: "https://x.com/mrterrycarson",
+    avatar: "TC",
+    avatarSrc: xAvatar("mrterrycarson"),
+    verified: true,
+    quote:
+      "This looks awesome! Really love the modern vibe and how it helps creatives stand out. Definitely a great tool for showcasing work.",
+    about: "pro.d2studio.dev",
+  },
+  {
     name: "Vineet Jaydeo",
     handle: "@vineetjaydeo",
     platform: "contra",
@@ -451,16 +464,17 @@ export const testimonials: Testimonial[] = [
     avatarSrc: "/thewilliamfox.jpg",
     quote: "Incredible craft,...",
   },
-  {
-    name: "Zayden ✧ SaaS Expert",
-    handle: "@RakibullHassa13",
-    platform: "x",
-    href: "https://x.com/RakibullHassa13/status/2055997378944270774?s=20",
-    avatar: "ZS",
-    avatarSrc: "/zayden-rakibull.jpg",
-    verified: true,
-    quote: "Really? so this is great product",
-  },
+  // hidden
+  // {
+  //   name: "Zayden ✧ SaaS Expert",
+  //   handle: "@RakibullHassa13",
+  //   platform: "x",
+  //   href: "https://x.com/RakibullHassa13/status/2055997378944270774?s=20",
+  //   avatar: "ZS",
+  //   avatarSrc: "/zayden-rakibull.jpg",
+  //   verified: true,
+  //   quote: "Really? so this is great product",
+  // },
   {
     name: "The Founder",
     handle: "@GTqhqh48540",

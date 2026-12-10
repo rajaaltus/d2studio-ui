@@ -20,12 +20,13 @@ export type ProLink = { name: string; title: string; href: string };
  */
 export function ComponentsNav({
   groups,
-  pro,
+  pro = [],
   onNavigate,
   autoFocusSearch = false,
 }: {
   groups: ComponentGroup[];
-  pro: ProLink[];
+  /** Pro links folded at the foot of the rail. /components passes none: pro is one ad card on the index instead. */
+  pro?: ProLink[];
   /** Lets the mobile sheet close itself once a link is chosen. */
   onNavigate?: () => void;
   autoFocusSearch?: boolean;

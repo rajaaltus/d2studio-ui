@@ -87,7 +87,7 @@ export function SpinnerDocsSheet() {
       </SheetTrigger>
       {/* Floats as a card inset from the viewport, like the illustration code
           drawer; tailwind-merge replaces the sheet's edge-pinned defaults. */}
-      <SheetContent className="inset-y-2 right-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border border-border/60 bg-popover/95 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45),0_8px_20px_-8px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:max-w-xl dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+      <SheetContent className="inset-y-2 right-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border border-border/60 bg-popover/95 shadow-[0_24px_64px_-16px_oklch(0.145_0_0/0.45),0_8px_20px_-8px_oklch(0.145_0_0/0.2)] backdrop-blur-xl sm:max-w-xl dark:shadow-[0_24px_64px_-16px_oklch(0.145_0_0/0.8),inset_0_1px_0_0_oklch(0.985_0_0/0.06)]">
         <SheetHeader className="border-b border-border/60 px-5 py-4">
           <SheetTitle className="text-base font-medium">Using a spinner</SheetTitle>
           <SheetDescription className="text-xs">

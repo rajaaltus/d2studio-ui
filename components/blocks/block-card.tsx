@@ -33,20 +33,30 @@ export function BlockCard({ item }: BlockCardProps) {
   }, [item.name]);
 
   return (
-    <div className="group relative flex flex-col gap-3 rounded-xl border bg-card p-2 transition-colors duration-200 hover:border-foreground/20">
-      {/* Preview */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-gradient-to-b from-muted/40 to-muted">
-        <Image
-          src={item.image}
-          alt={item.title}
-          fill
-          className={cn(
-            "transition-transform duration-200 ease-out group-hover:scale-[1.02]",
-            item.fit === "contain" ? "object-contain object-center p-2" : "object-cover object-top",
-          )}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          unoptimized={item.image.endsWith(".svg")}
-        />
+    <div className="group relative flex flex-col gap-3 rounded-xl border bg-neutral-100/80 p-1 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] transition-colors duration-200 dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)] hover:border-foreground/12 dark:hover:border-foreground/15">
+      {/* Preview. Concentric corners: the card is rounded-xl (12px) and the
+          preview sits 5px in (1px border + 4px padding), so 12 - 5 = 7px.
+          A tight, mild shadow lifts it off the card. */}
+      <div className="relative aspect-video w-full overflow-hidden rounded-[7px] border bg-gradient-to-b from-muted/40 to-muted shadow-[0_1px_2px_0_oklch(0.205_0_0/0.04),0_1px_1px_0_oklch(0.205_0_0/0.03)] dark:shadow-[0_1px_2px_0_oklch(0.145_0_0/0.25),0_1px_1px_0_oklch(0.145_0_0/0.2)]">
+        {/* With dark art the light shot hides in dark mode and the dark one shows. */}
+        {[
+          { src: item.image, theme: item.imageDark ? "dark:hidden" : "" },
+          ...(item.imageDark ? [{ src: item.imageDark, theme: "hidden dark:block" }] : []),
+        ].map(({ src, theme }) => (
+          <Image
+            key={src}
+            src={src}
+            alt={item.title}
+            fill
+            className={cn(
+              "transition-transform duration-200 ease-out group-hover:scale-[1.02]",
+              item.fit === "contain" ? "object-contain object-center p-2" : "object-cover object-top",
+              theme,
+            )}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            unoptimized={src.endsWith(".svg")}
+          />
+        ))}
 
         <CardLink item={item} className="absolute inset-0" aria-label={`Open ${item.title}`} />
 

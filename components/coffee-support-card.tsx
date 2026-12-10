@@ -32,47 +32,50 @@ export function CoffeeSupportCard({
   };
 
   const chipShellClass =
-    "relative rounded-xl p-2 ring-1 ring-inset ring-black/[0.06] dark:ring-white/5 bg-neutral-200 dark:bg-transparent dark:bg-gradient-to-br dark:from-neutral-800/90 dark:via-neutral-900 dark:to-neutral-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(0,0,0,0.06),0_8px_22px_-10px_rgba(15,23,42,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_0_-1px_0_rgba(0,0,0,0.6),0_6px_18px_-8px_rgba(0,0,0,0.6)]";
+    // Dark in both themes: the chips are hardware, not themed surfaces.
+    "relative rounded-xl p-2 ring-1 ring-inset ring-neutral-50/5 bg-gradient-to-br from-neutral-800/90 via-neutral-900 to-neutral-950 shadow-[inset_0_1px_0_oklch(0.985_0_0/0.06),inset_0_-1px_0_oklch(0.145_0_0/0.6),0_6px_18px_-8px_oklch(0.145_0_0/0.6)]";
 
   const chipPin = (
     <>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-1 top-1 size-1 rounded-full bg-black/15 dark:bg-white/15"
+        className="pointer-events-none absolute left-1 top-1 size-1 rounded-full bg-neutral-50/15"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-1 top-1 size-1 rounded-full bg-black/15 dark:bg-white/15"
+        className="pointer-events-none absolute right-1 top-1 size-1 rounded-full bg-neutral-50/15"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-1 bottom-1 size-1 rounded-full bg-black/15 dark:bg-white/15"
+        className="pointer-events-none absolute left-1 bottom-1 size-1 rounded-full bg-neutral-50/15"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-1 bottom-1 size-1 rounded-full bg-black/15 dark:bg-white/15"
+        className="pointer-events-none absolute right-1 bottom-1 size-1 rounded-full bg-neutral-50/15"
       />
     </>
   );
 
   const chipLabelClass =
-    "relative rounded-md px-5 py-1.5 text-xs font-medium tracking-wide ring-1 ring-inset bg-gradient-to-b from-white to-neutral-50 text-neutral-700 ring-black/[0.06] dark:from-neutral-800/90 dark:to-neutral-950 dark:text-muted-foreground dark:font-normal dark:tracking-normal dark:ring-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_-2px_rgba(15,23,42,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_2px_8px_-2px_rgba(0,0,0,0.5)]";
+    "relative rounded-md px-5 py-1.5 text-xs ring-1 ring-inset bg-gradient-to-b from-neutral-800/90 to-neutral-950 text-neutral-400 ring-neutral-50/5 shadow-[inset_0_1px_0_oklch(0.985_0_0/0.04),0_2px_8px_-2px_oklch(0.145_0_0/0.5)]";
 
   const labelBolts = (
     <>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-1 top-1/2 size-1 -translate-y-1/2 rounded-full bg-black/20 shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.7),0_0.5px_0_rgba(0,0,0,0.15)] dark:bg-white/20 dark:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.4),0_0.5px_0_rgba(255,255,255,0.06)]"
+        className="pointer-events-none absolute left-1 top-1/2 size-1 -translate-y-1/2 rounded-full bg-neutral-50/20 shadow-[inset_0_-0.5px_0_oklch(0.145_0_0/0.4),0_0.5px_0_oklch(0.985_0_0/0.06)]"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-1 top-1/2 size-1 -translate-y-1/2 rounded-full bg-black/20 shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.7),0_0.5px_0_rgba(0,0,0,0.15)] dark:bg-white/20 dark:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.4),0_0.5px_0_rgba(255,255,255,0.06)]"
+        className="pointer-events-none absolute right-1 top-1/2 size-1 -translate-y-1/2 rounded-full bg-neutral-50/20 shadow-[inset_0_-0.5px_0_oklch(0.145_0_0/0.4),0_0.5px_0_oklch(0.985_0_0/0.06)]"
       />
     </>
   );
 
   return (
-    <section className="w-full max-w-7xl border-x border-t mx-auto [--pattern-fg:var(--color-black)]/10 dark:[--pattern-fg:var(--color-white)]/10">
+    // `dark` scopes the dark theme tokens and `dark:` variants to this
+    // section, so it reads as dark in both site themes.
+    <section className="dark w-full max-w-7xl border-x border-t mx-auto bg-background text-foreground [--pattern-fg:var(--color-neutral-50)]/10">
       <div
         className={`grid grid-cols-1 divide-y ${gridCols} sm:divide-x sm:divide-y-0`}
       >

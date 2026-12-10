@@ -47,6 +47,7 @@ export function ColorPickerPopover({
   side = "bottom",
   sideOffset = 8,
   presets = SWATCH_PRESETS,
+  onOpenChange,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -55,6 +56,8 @@ export function ColorPickerPopover({
   side?: "top" | "right" | "bottom" | "left";
   sideOffset?: number;
   presets?: string[];
+  /** Fires when the popover opens or closes, e.g. to commit a pick on close. */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [hexDraft, setHexDraft] = React.useState(value);
@@ -70,7 +73,13 @@ export function ColorPickerPopover({
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        onOpenChange?.(next);
+      }}
+    >
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         align={align}

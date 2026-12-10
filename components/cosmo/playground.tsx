@@ -270,6 +270,24 @@ const DEFAULT_SETTINGS: Settings = {
   gradientMidStops: [],
 };
 
+// Light theme opens on a single blue over sparkles; dark keeps the aurora
+// gradient over the flame above.
+const LIGHT_DEFAULT_SETTINGS: Settings = {
+  ...DEFAULT_SETTINGS,
+  count: 800,
+  size: 1.2,
+  speed: 0.34,
+  drift: 0.4,
+  colorMode: "custom",
+  color: "#3baaff",
+  sourceShape: "sparkles",
+  sourceLabel: "Sparkles",
+  iconScale: 0.65,
+};
+
+const defaultsFor = (dark: boolean) =>
+  dark ? DEFAULT_SETTINGS : LIGHT_DEFAULT_SETTINGS;
+
 const MAX_GRADIENT_MID_STOPS = 2;
 
 function getGradientStops(s: Settings): string[] {
@@ -325,10 +343,10 @@ export function CosmoPlayground() {
   const [settings, setSettings] = React.useState<Settings>(DEFAULT_SETTINGS);
   const [playing] = React.useState(true);
   const [sampling, setSampling] = React.useState(false);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [themeMounted, setThemeMounted] = React.useState(false);
   React.useEffect(() => setThemeMounted(true), []);
-  const isDark = themeMounted && theme === "dark";
+  const isDark = themeMounted && resolvedTheme === "dark";
   const themeCanvasBg = isDark ? "#0c0c0c" : "#fcfcfc";
   const resolvedCanvasBg = settings.canvasBg ?? themeCanvasBg;
 
@@ -595,7 +613,7 @@ export function CosmoPlayground() {
     settings.useImageColors,
   ]);
 
-  const reset = () => setSettings(DEFAULT_SETTINGS);
+  const reset = () => setSettings(defaultsFor(isDark));
   const [resetConfirmOpen, setResetConfirmOpen] = React.useState(false);
 
   const HISTORY_LIMIT = 50;
@@ -603,6 +621,22 @@ export function CosmoPlayground() {
     () => ({ stack: [DEFAULT_SETTINGS], index: 0 })
   );
   const skipHistoryRef = React.useRef(false);
+
+  // The theme is only known after mount, so the first paint uses the dark
+  // defaults. Swap to the theme's own defaults then, and on a theme change,
+  // but only while the settings are still an untouched default (same
+  // reference); the swap becomes the new start of the undo history.
+  React.useEffect(() => {
+    if (!themeMounted) return;
+    const current = settingsRef.current;
+    const next = defaultsFor(isDark);
+    const untouched =
+      current === DEFAULT_SETTINGS || current === LIGHT_DEFAULT_SETTINGS;
+    if (!untouched || current === next) return;
+    skipHistoryRef.current = true;
+    setHistory({ stack: [next], index: 0 });
+    setSettings(next);
+  }, [isDark, themeMounted]);
 
   React.useEffect(() => {
     if (skipHistoryRef.current) {
@@ -771,7 +805,11 @@ export function CosmoPlayground() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-card)]/50 p-5 backdrop-blur-sm lg:p-6">
+      {/* Solid equivalent of neutral-100/20 over the light page:
+          0.985 + 0.2 * (0.97 - 0.985) = 0.982 lightness.
+          Dark mirrors it with neutral-800/20 over the dark page:
+          0.19 + 0.2 * (0.269 - 0.19) = 0.206 lightness. */}
+      <section className="rounded-2xl border border-[var(--ls-border)] bg-[oklch(0.982_0_0)] p-5 backdrop-blur-sm lg:p-6 dark:bg-[oklch(0.206_0_0)]">
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-foreground)]/[0.06]">
@@ -789,17 +827,6 @@ export function CosmoPlayground() {
               </span>
             )}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setTheme(isDark ? "light" : "dark");
-                setSettings((s) => ({ ...s, canvasBg: null }));
-              }}
-              aria-label="Toggle theme"
-              className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] text-[var(--ls-foreground)] transition-colors hover:bg-[var(--ls-border)]/40"
-            >
-              {isDark ? <Sun size={13} /> : <Moon size={13} />}
-            </button>
             <div className="hidden sm:contents">
             <button
               type="button"
@@ -816,13 +843,13 @@ export function CosmoPlayground() {
 
         <div className="grid grid-cols-1 gap-4 lg:auto-rows-min lg:grid-cols-[280px_minmax(0,1fr)_400px]">
           {/* Left: Color */}
-          <div className="rounded-xl border border-[var(--ls-border)] bg-[var(--ls-card)]/60 p-4 space-y-4">
+          <div className="rounded-xl border border-[var(--ls-border)] bg-neutral-100/80 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)] p-4 space-y-4">
           <SectionHeading
             title="Color"
             subtitle="Pick a custom hex or a gradient."
           />
           <div className="space-y-3">
-            <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] p-0.5">
+            <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-neutral-200/60 dark:bg-neutral-950/30 p-0.5">
               <SegmentTab
                 active={settings.colorMode === "custom"}
                 onClick={() => setSettings((s) => ({ ...s, colorMode: "custom" }))}
@@ -1110,9 +1137,11 @@ export function CosmoPlayground() {
           </div>
 
           {/* Center: live preview */}
-            <section className="rounded-3xl border border-[var(--ls-border)] bg-[var(--ls-card)] p-1.5 lg:p-2.5">
+            {/* Same frame as a /blocks card. Concentric: 12px card, 5px inset
+                (1px border + 4px padding), so 12 - 5 = 7px inside. */}
+            <section className="rounded-xl border border-[var(--ls-border)] bg-neutral-100/80 p-1 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)]">
               <div
-                className="relative flex flex-col overflow-hidden rounded-2xl border border-[var(--ls-border)] backdrop-blur-sm"
+                className="relative flex flex-col overflow-hidden rounded-[7px] border border-[var(--ls-border)] backdrop-blur-sm"
                 style={{ backgroundColor: resolvedCanvasBg }}
               >
                 <canvas
@@ -1125,9 +1154,9 @@ export function CosmoPlayground() {
 
 
           {/* Right: Source */}
-          <div className="rounded-xl border border-[var(--ls-border)] bg-[var(--ls-card)]/60 p-4 space-y-4">
+          <div className="rounded-xl border border-[var(--ls-border)] bg-neutral-100/80 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)] p-4 space-y-4">
           <SectionHeading title="Source" subtitle="Particles form the shape you pick." />
-          <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] p-0.5">
+          <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-neutral-200/60 dark:bg-neutral-950/30 p-0.5">
             <SourceTab
               active={settings.source === "shape"}
               onClick={() => onSourceTypeChange("shape")}
@@ -1294,7 +1323,7 @@ export function CosmoPlayground() {
 
           {/* Bottom-center: particle motion — sliders run compact here so the
               row stays short and the teaser beside it gets the space. */}
-          <div className="rounded-xl border border-[var(--ls-border)] bg-[var(--ls-card)]/60 p-4 space-y-2 [&_.group]:gap-2 [&_.group]:px-3 [&_.group]:py-1">
+          <div className="rounded-xl border border-[var(--ls-border)] bg-neutral-100/80 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)] p-4 space-y-2 [&_.group]:gap-2 [&_.group]:px-3 [&_.group]:py-1">
           <SectionHeading title="Particles" subtitle="Density and motion." />
           <TickSlider
             label="Particles"
@@ -1333,7 +1362,7 @@ export function CosmoPlayground() {
           </div>
 
           {/* Bottom-right: canvas background + export */}
-          <div className="rounded-xl border border-[var(--ls-border)] bg-[var(--ls-card)]/60 p-4 space-y-4">
+          <div className="rounded-xl border border-[var(--ls-border)] bg-neutral-100/80 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)] p-4 space-y-4">
           <SectionHeading title="Canvas" subtitle="Background color behind the particles." />
           <div className="flex items-center gap-2">
             <div className="flex-1">
@@ -2056,7 +2085,7 @@ function SourceTab({
       className={
         "flex flex-1 items-center justify-center gap-1.5 rounded-[5px] px-2 py-1.5 text-[11px] font-medium transition-colors " +
         (active
-          ? "bg-[var(--ls-foreground)] text-[var(--ls-card)]"
+          ? "bg-[var(--ls-card)] text-[var(--ls-foreground)] shadow-[0_1px_2px_0_oklch(0.145_0_0/0.08)] dark:bg-neutral-700/70 dark:shadow-[0_1px_2px_0_oklch(0.145_0_0/0.4)]"
           : "text-[var(--ls-muted-foreground)] hover:text-[var(--ls-foreground)]")
       }
     >
@@ -2090,7 +2119,7 @@ function SegmentTab({
         (disabled
           ? "cursor-not-allowed text-[var(--ls-muted-foreground)]/40"
           : active
-            ? "bg-[var(--ls-foreground)] text-[var(--ls-card)]"
+            ? "bg-[var(--ls-card)] text-[var(--ls-foreground)] shadow-[0_1px_2px_0_oklch(0.145_0_0/0.08)] dark:bg-neutral-700/70 dark:shadow-[0_1px_2px_0_oklch(0.145_0_0/0.4)]"
             : "text-[var(--ls-muted-foreground)] hover:text-[var(--ls-foreground)]")
       }
     >

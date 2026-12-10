@@ -86,7 +86,7 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="w-full [--pattern-fg:var(--color-black)]/10 dark:[--pattern-fg:var(--color-white)]/10">
+    <footer className="w-full [--pattern-fg:var(--color-neutral-950)]/10 dark:[--pattern-fg:var(--color-neutral-50)]/10">
       {/* Top divider line */}
       <div className="w-full max-w-7xl border-x border-t mx-auto" />
 

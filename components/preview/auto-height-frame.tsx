@@ -34,10 +34,11 @@ export function AutoHeightFrame({
     const pin = doc.createElement("style");
     pin.textContent = `.min-h-screen{min-height:${vh}!important}.h-screen{height:${vh}!important}.max-h-screen{max-height:${vh}!important}`;
     doc.head.appendChild(pin);
+    // body, not documentElement: the root's scrollHeight never drops below the
+    // frame's own height, so a block that got shorter (a gutter removed, a
+    // panel closed) would leave the frame stuck at its old size.
     const measure = () =>
-      setHeight(
-        Math.max(minHeight ?? MIN_HEIGHT, doc.documentElement.scrollHeight),
-      );
+      setHeight(Math.max(minHeight ?? MIN_HEIGHT, doc.body.scrollHeight));
     measure();
     // Blocks reflow after load (fonts, tabs, lazy media), so keep tracking.
     const ro = new ResizeObserver(measure);

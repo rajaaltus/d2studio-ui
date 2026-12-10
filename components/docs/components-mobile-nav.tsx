@@ -9,7 +9,7 @@ import { ComponentsNav, type ProLink } from "./components-nav";
 import type { ComponentGroup } from "@/lib/components-docs";
 
 /** Below md the rail folds into a sheet behind a bar naming where you are. */
-export function ComponentsMobileNav({ groups, pro }: { groups: ComponentGroup[]; pro: ProLink[] }) {
+export function ComponentsMobileNav({ groups, pro = [] }: { groups: ComponentGroup[]; pro?: ProLink[] }) {
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname() ?? "";
   const current =

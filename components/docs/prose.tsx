@@ -14,7 +14,7 @@ export function Section({ id, children }: { id: string; children: React.ReactNod
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+    <p className="mb-3 font-mono text-xs text-muted-foreground">
       {children}
     </p>
   );

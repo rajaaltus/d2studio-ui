@@ -12,6 +12,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Validate the registry**: `pnpm registry:validate` — `shadcn validate`
 - **Pull shadcn primitives**: `pnpm shadcn:sync` — see "shadcn primitives" below
 - **Capture component card art**: `pnpm ui:previews` — needs `pnpm dev` running
+- **Capture light card art for /blocks**: `pnpm blocks:light` — shoots a light
+  shot for every shelved block that has none, moves the old art to `imageDark`
+  (`--frame` centres a lone card, `--scale=2` for art shot at 2x); needs `pnpm dev`
 
 There is no test suite and no test runner configured.
 
@@ -94,8 +97,10 @@ lucide.
   `/preview/<name>?type=example` imports `registry/default/examples/<name>-demo`. `examples/` is site-only —
   the build never publishes it. Eight demos have no upstream counterpart and are
   D2's own (sidebar, resizable, direction and the chat set).
-- Card art is `public/ui/<name>.jpg`, shot by `scripts/capture-ui-previews.mjs`
-  off the local preview route (overlays are opened before the shot).
+- Card art comes in both themes, shot by `scripts/capture-ui-previews.mjs` off
+  the local preview route (overlays are opened before the shot):
+  `public/ui/<name>-light.jpg` is `image`, `public/ui/<name>.jpg` is `imageDark`,
+  and the /components index swaps them with the site theme.
 - Upstream's newer primitives use utilities from `shadcn/tailwind.css`
   (`shimmer`, `scroll-fade-*`, `data-open:` variants), imported in
   `app/globals.css`. Previews are wrapped in `TooltipProvider`, as a
@@ -125,6 +130,9 @@ dev-time only — their committed output is what ships.
   `pro.d2studio.dev/preview/<name>` into `public/pro/<name>.jpg`. Only missing
   ones by default; `--force` re-shoots, and named items re-shoot just those.
   Drives the installed Chrome through `playwright-core`, so no browser download.
+  Shoots both themes (`<name>.jpg` dark, `<name>-light.jpg` light; `--light`
+  for light only) and rewrites `lib/pro-light-art.ts`, the list `lib/catalog.ts`
+  uses to give a pro card its light art.
 
 Run them in that order after the pro repo ships new items. A pro card links out
 to `pro.d2studio.dev` in a new tab with UTM parameters, built in `lib/pro.ts`
