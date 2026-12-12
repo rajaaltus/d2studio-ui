@@ -12,6 +12,14 @@ import {
 } from "@/components/ui/avatar";
 import { useState, ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils";
+import {
+  BAG_ICON_SRC,
+  CERTIFICATE_ICON_SRC,
+  COMPANY_ICON_SRC,
+  CONSULTING_ICON_SRC,
+  DESKTOP_ICON_SRC,
+  TROPHY_ICON_SRC,
+} from "./hero-01/icons";
 
 export default function HeroSection() {
   return (
@@ -232,12 +240,12 @@ function Marquee({
 }
 
 const SLIDER_DATA = [
-  { text: "500+ Partner Companies", image: "/registry/assets/thiings-company.png" },
-  { text: "95% Success Rate", image: "/registry/assets/thiings-trophy.png" },
-  { text: "100% Job placement", image: "/registry/assets/thiings-bag.png" },
-  { text: "University Certificates", image: "/registry/assets/thiings-certificate.png" },
-  { text: "Live Project experience", image: "/registry/assets/thiings-desktop.png" },
-  { text: "Industry expert Mentors", image: "/registry/assets/thiings-consulting.png" },
+  { text: "500+ Partner Companies", image: COMPANY_ICON_SRC },
+  { text: "95% Success Rate", image: TROPHY_ICON_SRC },
+  { text: "100% Job placement", image: BAG_ICON_SRC },
+  { text: "University Certificates", image: CERTIFICATE_ICON_SRC },
+  { text: "Live Project experience", image: DESKTOP_ICON_SRC },
+  { text: "Industry expert Mentors", image: CONSULTING_ICON_SRC },
 ];
 
 function InfiniteSlider() {

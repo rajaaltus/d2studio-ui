@@ -102,7 +102,8 @@ function filesOf(name) {
       files.push({
         path: `${dir}/${name}/${f}`,
         type: f.endsWith(".css") ? "registry:file" : "registry:component",
-        target: `components/${name}/${f}`,
+        // Beside the entry, which imports these relatively.
+        target: `components/${dir === UI_DIR ? "ui/" : ""}${name}/${f}`,
       });
     }
   }
