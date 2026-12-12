@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev --port 4500",
     "build": "next build",
-    "registry:build": "pnpm registry:clean && node scripts/build-registry.mjs && shadcn build",
+    "registry:build": "pnpm registry:clean && node scripts/build-registry.mjs && shadcn build && node scripts/build-block-images.mjs",
     "shadcn:sync": "node scripts/sync-shadcn.mjs",
     "registry:validate": "shadcn registry validate",
     "registry:clean": "rm -rf public/r/*.json",

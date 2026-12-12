@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { CodeFrame } from "@/components/docs/code-frame";
 import { ComponentPreview } from "@/components/docs/component-preview";
-import { DocsNav } from "@/components/docs/docs-nav";
 import {
   InstallCommand,
   PackageInstall,
@@ -119,13 +118,6 @@ function exportsOf(source: string): string[] {
   );
 }
 
-const TOC = [
-  { id: "preview", label: "Preview" },
-  { id: "installation", label: "Installation" },
-  { id: "usage", label: "Usage" },
-  { id: "use-cases", label: "Use cases" },
-];
-
 export default async function ComponentPage({
   params,
 }: {
@@ -161,8 +153,8 @@ export default async function ComponentPage({
   const useCases = designedWith(name);
 
   return (
-    <div className="grid gap-10 px-4 py-10 md:px-8 lg:py-12 xl:grid-cols-[minmax(0,1fr)_180px] xl:gap-12">
-      <article className="min-w-0 max-w-3xl space-y-14">
+    <div className="px-4 py-10 md:px-8 lg:py-12">
+      <article className="min-w-0 space-y-14">
         <header>
           <div className="mb-4 flex items-center justify-between gap-4">
             <nav
@@ -310,7 +302,7 @@ export default async function ComponentPage({
                         src={b.image ?? "/placeholder.svg"}
                         alt=""
                         fill
-                        sizes="(min-width: 640px) 360px, 100vw"
+                        sizes="(min-width: 1280px) 480px, (min-width: 640px) 50vw, 100vw"
                         className={`object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] ${b.imageDark ? "dark:hidden" : ""}`}
                       />
                       {b.imageDark && (
@@ -318,7 +310,7 @@ export default async function ComponentPage({
                           src={b.imageDark}
                           alt=""
                           fill
-                          sizes="(min-width: 640px) 360px, 100vw"
+                          sizes="(min-width: 1280px) 480px, (min-width: 640px) 50vw, 100vw"
                           className="hidden object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] dark:block"
                         />
                       )}
@@ -368,12 +360,6 @@ export default async function ComponentPage({
           />
         </nav>
       </article>
-
-      <aside className="hidden xl:block">
-        <div className="sticky top-24">
-          <DocsNav groups={[{ title: "On this page", items: TOC }]} />
-        </div>
-      </aside>
     </div>
   );
 }

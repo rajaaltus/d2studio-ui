@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { cn, copyText } from "@/lib/utils";
 import { SyntaxHighlighter } from "@/components/ui/syntax-highlighter";
+import { CopyPromptMenu } from "@/components/preview/copy-prompt-menu";
+import type { PromptInfo } from "@/lib/block-prompt";
 import { ComingSoonSpinner } from "@/components/preview/coming-soon-spinner";
 
 type AccessTier = "free" | "pro";
@@ -38,6 +40,8 @@ interface PreviewWrapperProps {
   code?: string;
   /** The built item's files, for the Code tab's download (zip when several). */
   files?: { path: string; content: string }[];
+  /** With `files`, adds the "Copy prompt" menu: the block as a full prompt. */
+  prompt?: PromptInfo;
   className?: string;
   minHeight?: string;
   iframeHeight?: number;
@@ -109,6 +113,7 @@ export function PreviewWrapper({
   title,
   code,
   files,
+  prompt,
   className,
   minHeight = "400px",
   iframeHeight = 930,
@@ -254,7 +259,7 @@ export function PreviewWrapper({
           <div className="hidden items-center gap-2 px-1 sm:inline-flex">
             <AccessTierTag tier={accessTier} />
             {isNew && (
-              <span className="relative inline-flex items-center overflow-hidden rounded-full bg-orange-500 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-[0_0_12px_oklch(0.7_0.2_50/0.5)]">
+              <span className="relative inline-flex items-center overflow-hidden rounded-full bg-orange-500 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-[0_0_12px_oklch(0.7_0.2_50/0.5)]">
                 <span className="relative z-10">New</span>
                 <span
                   className="pointer-events-none absolute inset-0 -translate-x-full animate-[badge-shimmer_2.2s_linear_infinite] bg-gradient-to-r from-transparent via-white/60 to-transparent"
@@ -388,6 +393,13 @@ export function PreviewWrapper({
           )}
 
           <div className="h-4 w-px bg-border" />
+
+          {prompt && files && (
+            <>
+              <CopyPromptMenu info={prompt} files={files} />
+              <div className="hidden h-4 w-px bg-border md:block" />
+            </>
+          )}
 
           {/* Install Command */}
           <Button
@@ -583,7 +595,7 @@ function AccessTierTag({ tier }: { tier: AccessTier }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold",
         isPro
           ? "bg-amber-500/15 text-amber-600 ring-1 ring-inset ring-amber-500/30 dark:text-amber-400"
           : "bg-emerald-500/15 text-emerald-600 ring-1 ring-inset ring-emerald-500/30 dark:text-emerald-400"

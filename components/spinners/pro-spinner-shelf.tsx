@@ -13,7 +13,6 @@ export function ProSpinnerShelf() {
     <section className="w-full max-w-7xl border-x border-[var(--ls-border)] mx-auto px-4 lg:px-8">
       <div className="flex flex-col gap-6 border-t border-[var(--ls-border)] py-12 sm:flex-row sm:items-center sm:justify-between lg:py-16">
         <div className="flex flex-col gap-3">
-          <p className="text-xs uppercase tracking-[0.3em] text-[var(--ls-muted-foreground)]">D2 Pro</p>
           <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {PRO_ONLY} more spinners
           </h2>

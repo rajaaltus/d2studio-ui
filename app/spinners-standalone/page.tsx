@@ -1162,7 +1162,7 @@ function DocsDialog({
           </div>
 
           <section className="space-y-2">
-            <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <h3 className="text-xs text-muted-foreground">
               CLI
             </h3>
             <CodeBlock code={installLine(docs.item)} language="bash" />
@@ -1175,14 +1175,14 @@ function DocsDialog({
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <h3 className="text-xs text-muted-foreground">
               Usage
             </h3>
             <CodeBlock code={usageSnippet(docs)} />
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <h3 className="text-xs text-muted-foreground">
               Pattern
             </h3>
             <CodeBlock code={framesSnippet(docs.spec)} language="ts" />
@@ -1237,7 +1237,7 @@ function Docs() {
       <div className="space-y-4">
         <h2
           id="introduction"
-          className="text-xs uppercase tracking-[0.3em] text-white/40"
+          className="text-xs text-white/40"
         >
           Introduction
         </h2>
@@ -1260,7 +1260,7 @@ function Docs() {
       <div className="space-y-4">
         <h2
           id="usage"
-          className="text-xs uppercase tracking-[0.3em] text-white/40"
+          className="text-xs text-white/40"
         >
           Usage
         </h2>
@@ -1270,7 +1270,7 @@ function Docs() {
       <div className="space-y-4">
         <h2
           id="manual-setup"
-          className="text-xs uppercase tracking-[0.3em] text-white/40"
+          className="text-xs text-white/40"
         >
           Manual setup
         </h2>
@@ -1401,7 +1401,7 @@ function Cell({
         {tag && (
           <span
             className={cn(
-              "shrink-0 rounded-full border px-1.5 py-px font-mono text-[10px] uppercase tracking-[0.08em]",
+              "shrink-0 rounded-full border px-1.5 py-px text-[10px] font-medium capitalize",
               // Same pill either way; only the hue changes — outlined and lit
               // from within, blue for pro, green for free.
               tag === "pro"
@@ -1511,7 +1511,7 @@ export default function SpinnersStandalonePage() {
         ref={gallery}
         className="dark luminous-spinners px-8 pb-16 pt-28"
       >
-        <h2 className="text-xs uppercase tracking-[0.3em] text-black/40 dark:text-white/40">
+        <h2 className="text-xs text-black/40 dark:text-white/40">
           Saved ({saved.length})
         </h2>
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -1570,7 +1570,7 @@ export default function SpinnersStandalonePage() {
           )}
         </div>
 
-        <h2 className="mt-12 text-xs uppercase tracking-[0.3em] text-black/40 dark:text-white/40">
+        <h2 className="mt-12 text-xs text-black/40 dark:text-white/40">
           Presets ({SHOWN.length})
         </h2>
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

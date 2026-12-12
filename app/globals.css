@@ -4501,6 +4501,8 @@ html:not(.dark) .b4-card.b4-on [stroke="#41A4D2"] {
   --dropdown-pre-scale: 0.97;
   --dropdown-closing-scale: 0.99;
   --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A menu that should blur in and out sets this, e.g. to 2px. */
+  --dropdown-blur: 0px;
 }
 
 .t-dropdown {
@@ -4522,6 +4524,7 @@ html:not(.dark) .b4-card.b4-on [stroke="#41A4D2"] {
 @keyframes t-dropdown-open {
   from {
     opacity: 0;
+    filter: blur(var(--dropdown-blur));
     transform: scale(var(--dropdown-pre-scale));
   }
   to {
@@ -4537,6 +4540,7 @@ html:not(.dark) .b4-card.b4-on [stroke="#41A4D2"] {
   }
   to {
     opacity: 0;
+    filter: blur(var(--dropdown-blur));
     transform: scale(var(--dropdown-closing-scale));
   }
 }

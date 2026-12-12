@@ -3,11 +3,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type DocsNavGroup = {
-  title: string;
-  items: { id: string; label: string }[];
-};
-
 export type DocsRailItem = { id: string; label: string; icon: React.ReactNode };
 
 // How far below the viewport top a heading must pass to count as "reading it":
@@ -92,59 +87,6 @@ function useSlidingMarker(active: string) {
   }, [active]);
 
   return { containerRef, markerRef };
-}
-
-/** Grouped table of contents on a hairline rail. Used for "On this page". */
-export function DocsNav({ groups }: { groups: DocsNavGroup[] }) {
-  const ids = React.useMemo(
-    () => groups.flatMap((g) => g.items.map((i) => i.id)),
-    [groups],
-  );
-  const active = useScrollSpy(ids);
-  const { containerRef, markerRef } = useSlidingMarker(active);
-
-  return (
-    <nav
-      ref={containerRef}
-      aria-label="Documentation"
-      className="relative space-y-7 border-l text-sm"
-    >
-      <span
-        ref={markerRef}
-        aria-hidden
-        className="docs-nav-bar pointer-events-none absolute -left-px top-0 w-px bg-foreground opacity-0"
-      />
-      {groups.map((group) => (
-        <div key={group.title}>
-          <p className="mb-2 pl-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground/70">
-            {group.title}
-          </p>
-          <ul>
-            {group.items.map((item) => {
-              const isActive = item.id === active;
-              return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    data-id={item.id}
-                    aria-current={isActive ? "location" : undefined}
-                    className={cn(
-                      "block py-1.5 pl-4 pr-2 transition-colors duration-150 ease-out",
-                      isActive
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  );
 }
 
 /**

@@ -423,7 +423,7 @@ export function CosmoMorph() {
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-foreground)]/[0.06]">
                   <ChevronRightIcon aria-label="Try the effect" />
                 </span>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-foreground)]">
+                <p className="text-[11px] font-semibold text-[var(--ls-foreground)]">
                   Try the effect
                 </p>
               </div>
@@ -646,7 +646,7 @@ export function TickSlider({
 
   return (
     <div className="group flex items-center gap-3 rounded-full border border-[var(--ls-border)] bg-[var(--ls-card)] px-3.5 py-2 shadow-[0_1px_2px_-1px_rgba(0,0,0,0.18),0_2px_6px_-3px_rgba(0,0,0,0.18)] transition-shadow hover:shadow-[0_2px_4px_-2px_rgba(0,0,0,0.22),0_4px_10px_-4px_rgba(0,0,0,0.22)]">
-      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ls-muted-foreground)]">
+      <span className="shrink-0 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
         {label}
       </span>
       <div className="relative flex-1 h-5">
@@ -899,7 +899,7 @@ function DialSlider({
 
   return (
     <div className="group flex items-center gap-3 rounded-full border border-[var(--ls-border)] bg-[var(--ls-card)] px-3.5 py-2 shadow-[0_1px_2px_-1px_rgba(0,0,0,0.18),0_2px_6px_-3px_rgba(0,0,0,0.18)] transition-shadow hover:shadow-[0_2px_4px_-2px_rgba(0,0,0,0.22),0_4px_10px_-4px_rgba(0,0,0,0.22)]">
-      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ls-muted-foreground)]">
+      <span className="shrink-0 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
         {label}
       </span>
       <div

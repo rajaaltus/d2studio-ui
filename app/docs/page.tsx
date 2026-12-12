@@ -506,7 +506,7 @@ function DirectoryCallout() {
             <span className="text-sm font-medium text-foreground">
               Now in the shadcn registry directory
             </span>
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-px font-mono text-[10px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-px text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
               Live
             </span>
           </span>

@@ -202,7 +202,7 @@ function PricingDropdown() {
         sideOffset={12}
         className="w-[min(15rem,calc(100vw-1.5rem))] rounded-2xl border-border/60 bg-popover/95 p-1.5 shadow-xl backdrop-blur-xl"
       >
-        <div className="px-2 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="px-2 pb-1.5 pt-1 text-[11px] font-semibold text-muted-foreground">
           Pricing
         </div>
         <div className="grid gap-0.5">
@@ -351,7 +351,7 @@ function DockInner() {
             sideOffset={12}
             className={cn("dock-icons w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border-border/60 bg-popover/95 p-1.5 shadow-xl backdrop-blur-xl")}
           >
-            <div className="px-2 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="px-2 pb-1.5 pt-1 text-[11px] font-semibold text-muted-foreground">
               Categories
             </div>
             <div className="grid gap-0.5">
@@ -407,7 +407,7 @@ function DockInner() {
               </span>
               <span
                 className={cn(
-                  "relative inline-flex h-[18px] items-center overflow-hidden rounded-full border px-1.5 text-[9px] font-semibold uppercase tracking-wider",
+                  "relative inline-flex h-[18px] items-center overflow-hidden rounded-full border px-1.5 text-[10px] font-semibold",
                   tagToneClasses.new,
                 )}
               >
@@ -422,7 +422,7 @@ function DockInner() {
             sideOffset={12}
             className={cn("dock-icons w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border-border/60 bg-popover/95 p-1.5 shadow-xl backdrop-blur-xl")}
           >
-            <div className="px-2 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="px-2 pb-1.5 pt-1 text-[11px] font-semibold text-muted-foreground">
               Tools
             </div>
             <div className="grid gap-0.5">
@@ -449,7 +449,7 @@ function DockInner() {
                     {t.tag && (
                       <span
                         className={cn(
-                          "ml-auto inline-flex h-[18px] items-center rounded-full border px-1.5 text-[9px] font-semibold uppercase tracking-wider",
+                          "ml-auto inline-flex h-[18px] items-center rounded-full border px-1.5 text-[10px] font-semibold",
                           tagToneClasses[t.tag.tone],
                         )}
                       >

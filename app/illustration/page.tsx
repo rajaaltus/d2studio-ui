@@ -338,9 +338,6 @@ function ProIllustrationWall() {
     <section className="max-w-7xl w-full border-x mx-auto bg-background mt-px">
       <div className="px-4 md:px-10 lg:px-16 py-16 lg:py-24 flex flex-col gap-12">
         <div className="flex flex-col gap-3">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            The full library
-          </span>
           <h2 className="text-2xl md:text-3xl font-medium tracking-tight">
             {PRO_ILLUSTRATION_COUNT} illustrations
           </h2>

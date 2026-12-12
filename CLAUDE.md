@@ -8,7 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Build application**: `pnpm build` — production build
 - **Lint code**: `pnpm lint` — `eslint .`
 - **Start production**: `pnpm start`
-- **Rebuild the registry**: `pnpm registry:build` — clean + generate + `shadcn build`
+- **Rebuild the registry**: `pnpm registry:build` — clean + generate + `shadcn build`,
+  then writes each inlined picture to `public/r/images/` for the "Copy prompt" menu
+  (`lib/block-prompt.ts`)
 - **Validate the registry**: `pnpm registry:validate` — `shadcn validate`
 - **Pull shadcn primitives**: `pnpm shadcn:sync` — see "shadcn primitives" below
 - **Capture component card art**: `pnpm ui:previews` — needs `pnpm dev` running

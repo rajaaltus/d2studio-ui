@@ -53,9 +53,6 @@ export default function TemplatesPage() {
 
       <section className="mx-auto w-full max-w-7xl border-x">
         <div className="flex flex-col gap-4 px-4 py-16 md:px-10 lg:px-16 lg:py-24">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            Whole pages
-          </span>
           <h1 className="text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl">
             Templates
           </h1>

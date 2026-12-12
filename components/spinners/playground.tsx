@@ -1483,7 +1483,7 @@ export function SpinnerPlayground() {
               className="group inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-2 text-[11px] font-medium text-[var(--ls-foreground)] transition-colors hover:bg-[var(--ls-border)]/60"
             >
               <PixelFireSpinner />
-              <span className="font-semibold uppercase tracking-[0.15em]">AI Prompt</span>
+              <span className="font-semibold">AI prompt</span>
               <span
                 className={
                   "ml-1 inline-flex w-[3.75rem] items-center justify-center gap-1 border-l border-[var(--ls-border)] pl-1.5 text-[10px] transition-colors " +
@@ -1581,7 +1581,7 @@ export function SpinnerPlayground() {
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-foreground)]/[0.06]">
             <Cog size={16} className="text-[var(--ls-muted-foreground)]" />
           </span>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-foreground)]">
+          <p className="text-[11px] font-semibold text-[var(--ls-foreground)]">
             Controls
           </p>
         </div>
@@ -1603,7 +1603,7 @@ export function SpinnerPlayground() {
               sideOffset={8}
               className="luminous-spinners w-[300px] border-[var(--ls-border)] bg-[var(--ls-card)] p-3 text-[var(--ls-foreground)]"
             >
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+              <p className="mb-2 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
                 Export GIF
               </p>
               <p className="mb-3 text-[10px] text-[var(--ls-muted-foreground)]">
@@ -1611,7 +1611,7 @@ export function SpinnerPlayground() {
                 resolution — drop straight into a post.
               </p>
               <div className="mb-3">
-                <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-[var(--ls-muted-foreground)]">
+                <p className="mb-1 text-[11px] font-medium text-[var(--ls-muted-foreground)]">
                   Resolution
                 </p>
                 <div className="grid grid-cols-3 gap-1">
@@ -1633,7 +1633,7 @@ export function SpinnerPlayground() {
                 </div>
               </div>
               <div className="mb-3">
-                <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-[var(--ls-muted-foreground)]">
+                <p className="mb-1 text-[11px] font-medium text-[var(--ls-muted-foreground)]">
                   Background
                 </p>
                 <div className="grid grid-cols-3 gap-1">
@@ -1748,7 +1748,7 @@ export function SpinnerPlayground() {
                   s.name.toLowerCase().includes(patternQuery.toLowerCase())
                 ).length > 0 && (
                   <div>
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+                    <p className="mb-2 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
                       Saved
                     </p>
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5">
@@ -1814,7 +1814,7 @@ export function SpinnerPlayground() {
                   </div>
                 )}
                 <div>
-                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+                  <p className="mb-2 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
                     Library
                   </p>
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5">
@@ -1908,7 +1908,7 @@ export function SpinnerPlayground() {
               })}
             </div>
 
-            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+            <p className="mt-4 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
               Custom
             </p>
             <div className="mt-2 grid grid-cols-6 gap-2">
@@ -2091,8 +2091,8 @@ export function SpinnerPlayground() {
                 />
               }
             />
-            <span className="min-w-0 flex-1 truncate font-mono text-xs uppercase text-[var(--ls-foreground)]">
-              {canvasBg === null ? "Auto" : resolvedCanvasBg}
+            <span className="min-w-0 flex-1 truncate font-mono text-xs text-[var(--ls-foreground)]">
+              {canvasBg === null ? "Auto" : resolvedCanvasBg.toUpperCase()}
             </span>
             <button
               type="button"
@@ -2106,7 +2106,7 @@ export function SpinnerPlayground() {
           </div>
         </ControlGroup>
 
-        <ControlGroup label="Animation Style">
+        <ControlGroup label="Animation style">
           <div className="inline-flex w-full rounded-md border border-[var(--ls-border)] bg-neutral-200/60 p-0.5 dark:bg-neutral-950/30">
             {(["pixels", "wavy"] as const).map((a) => {
               const active = animation === a;
@@ -2302,7 +2302,7 @@ export function SpinnerPlayground() {
               </div>
 
               <div className="space-y-1.5 border-t border-[var(--ls-border)] pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+                <p className="text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
                   Custom
                 </p>
                 <div className="flex items-center gap-2">
@@ -2348,7 +2348,7 @@ export function SpinnerPlayground() {
             onChange={setGap}
           />
           <SliderControl
-            label="Animation Speed"
+            label="Animation speed"
             value={speed}
             min={30}
             max={2000}
@@ -2455,7 +2455,7 @@ function DimensionStepper({
 }) {
   return (
     <div className="inline-flex items-center overflow-hidden rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)]">
-      <span className="px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--ls-muted-foreground)]">
+      <span className="px-2 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
         {label}
       </span>
       <button
@@ -2564,8 +2564,8 @@ function CustomFrameEditor({
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-foreground)]/[0.06]">
             <Bolt size={16} className="text-[var(--ls-muted-foreground)]" />
           </span>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ls-foreground)]">
-            Animation Editor
+          <h2 className="text-xs font-semibold text-[var(--ls-foreground)]">
+            Animation editor
           </h2>
           <span className="font-mono text-[11px] text-[var(--ls-muted-foreground)]">
             {patternLabel} · Frame{" "}
@@ -2683,7 +2683,7 @@ function CustomFrameEditor({
                   (isDragging ? "opacity-40" : "opacity-100")
                 }
               >
-                <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--ls-muted-foreground)]">
+                <span className="text-[11px] font-medium text-[var(--ls-muted-foreground)]">
                   Frame {fi + 1}
                 </span>
                 <div
@@ -2733,8 +2733,8 @@ function CustomFrameEditor({
           title="Add a new frame"
         >
           <Plus size={18} />
-          <span className="text-[10px] font-semibold uppercase tracking-wider">
-            Add Frame
+          <span className="text-[11px] font-semibold">
+            Add frame
           </span>
         </button>
       </div>
@@ -2867,8 +2867,8 @@ function RecentlyViewedStrip({
 
   return (
     <div className="mt-5 border-t border-[var(--ls-border)] pt-4">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
-        Recently Viewed
+      <p className="mb-2 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
+        Recently viewed
       </p>
       {resolved.length === 0 ? (
         <p className="text-[11px] text-[var(--ls-muted-foreground)]">
@@ -3092,7 +3092,7 @@ function CodePanel({
         }
       >
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--ls-foreground)]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ls-foreground)]">
             {icon}
             {label}
             {trailingIcon}
@@ -3152,7 +3152,7 @@ function GridNumberInput({
   };
   return (
     <label className="flex items-center gap-1.5">
-      <span className="text-[10px] uppercase tracking-wider text-[var(--ls-muted-foreground)]">
+      <span className="text-[11px] text-[var(--ls-muted-foreground)]">
         {label}
       </span>
       <input
@@ -3183,7 +3183,7 @@ function GradientStop({
 }) {
   return (
     <div className="space-y-1">
-      <p className="text-[9px] uppercase tracking-wider text-[var(--ls-muted-foreground)]">
+      <p className="text-[11px] text-[var(--ls-muted-foreground)]">
         {label}
       </p>
       <div className="flex items-center gap-1.5">
@@ -3267,7 +3267,7 @@ function ControlGroup({
 }) {
   return (
     <div className="group/control space-y-2 rounded-lg border border-[var(--ls-border)] bg-neutral-100/80 p-3 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] backdrop-blur-sm transition-colors hover:border-[var(--ls-border)] dark:border-[var(--ls-border)]/70 dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)]">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+      <p className="text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
         {label}
       </p>
       {children}
@@ -3369,7 +3369,7 @@ function SliderControl({
   return (
     <div className="space-y-2 rounded-lg border border-[var(--ls-border)] bg-neutral-100/80 p-3 shadow-[0_1px_1px_0_oklch(0.145_0_0/0.04),0_1px_2px_0_oklch(0.145_0_0/0.03)] transition-colors hover:border-[var(--ls-border)] dark:border-[var(--ls-border)]/70 dark:bg-neutral-800/50 dark:shadow-[0_1px_1px_0_oklch(0.145_0_0/0.25),0_1px_2px_0_oklch(0.145_0_0/0.2)]">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+        <p className="text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
           {label}
         </p>
         {editable ? (

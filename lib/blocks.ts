@@ -328,6 +328,22 @@ export const BLOCK_LIBRARY: BlockDef[] = [
     categories: ["hero"],
     dependencies: ["lucide-react"],
     registryDependencies: ["button", "badge", "avatar"],
+    css: {
+      "@keyframes marquee": {
+        "from": { "transform": "translateX(0)" },
+        "to": { "transform": "translateX(calc(-100% - var(--gap)))" }
+      },
+      "@keyframes marquee-vertical": {
+        "from": { "transform": "translateY(0)" },
+        "to": { "transform": "translateY(calc(-100% - var(--gap)))" }
+      },
+      ".animate-marquee": {
+        "animation": "marquee var(--duration) linear infinite"
+      },
+      ".animate-marquee-vertical": {
+        "animation": "marquee-vertical var(--duration) linear infinite"
+      }
+    },
     shelf: "blocks",
     image: "/blocks/hero-01-light-5851452a.jpg",
     imageDark: "/blocks/hero-01-dark-516ea54e.jpg",

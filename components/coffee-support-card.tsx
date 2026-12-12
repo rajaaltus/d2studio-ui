@@ -100,8 +100,8 @@ export function CoffeeSupportCard({
               }}
             >
               &ldquo;{quote}&rdquo;
-              <footer className="mt-2 not-italic text-[10px] uppercase tracking-[0.25em] text-muted-foreground/60">
-                — {author}
+              <footer className="mt-2 not-italic text-xs text-muted-foreground/60">
+                {author}
               </footer>
             </blockquote>
           </div>
