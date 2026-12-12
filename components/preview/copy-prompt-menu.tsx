@@ -61,7 +61,8 @@ export function CopyPromptMenu({ info, files }: { info: PromptInfo; files: Promp
         <Menu.Portal>
           <Menu.Content
             align="end"
-            sideOffset={6}
+            // The toolbar ends 6px below the button; this leaves 8px under it.
+            sideOffset={14}
             // Concentric corners: 10px outside, less the 1px border and 4px
             // padding, leaves 5px on the items.
             className="t-dropdown z-50 min-w-44 rounded-[10px] border bg-popover p-1 text-popover-foreground shadow-md [--dropdown-blur:2px]"

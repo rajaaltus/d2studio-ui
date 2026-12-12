@@ -276,7 +276,7 @@ const Caret = () => (
 );
 
 export const GroupLabel = ({ children }: { children: string }) => (
-  <span className="pr-0.5 pl-1.5 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+  <span className="pr-0.5 pl-1.5 text-[11px] text-muted-foreground">
     {children}
   </span>
 );

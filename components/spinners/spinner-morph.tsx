@@ -230,7 +230,7 @@ export function SpinnerMorph() {
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-foreground)]/[0.06]">
                   <ChevronRightIcon aria-label="Try the spinner" />
                 </span>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-foreground)]">
+                <p className="text-[11px] font-semibold text-[var(--ls-foreground)]">
                   Try the spinner
                 </p>
               </div>

@@ -120,7 +120,7 @@ export function ColorPickerPopover({
 
         {presets.length > 0 && (
           <div className="mt-3">
-            <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+            <p className="mb-1.5 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
               Swatches
             </p>
             <div className="grid grid-cols-8 gap-1">

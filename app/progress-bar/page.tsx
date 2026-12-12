@@ -145,7 +145,7 @@ function Block({
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-[10px] font-medium tracking-[0.14em] text-black/40 uppercase dark:text-white/40">
+      <p className="text-[11px] font-medium text-black/40 dark:text-white/40">
         {label}
       </p>
       {children}

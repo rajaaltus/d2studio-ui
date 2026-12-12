@@ -17,7 +17,7 @@ export const SHELF_TYPES = [
 export function ShelfTypes({ active }: { active: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <span className="text-xs font-medium text-muted-foreground">
         Types
       </span>
       <div className="flex flex-wrap gap-1.5">

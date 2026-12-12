@@ -141,7 +141,7 @@ export function ProAdCard({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
           <span className="inline-flex items-center rounded-md bg-background/85 p-px backdrop-blur">
             <span
-              className="rounded-[5px] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-transparent"
+              className="rounded-[5px] px-1.5 py-0.5 text-[10px] font-semibold text-transparent"
               style={{
                 backgroundImage: "var(--d2-flash-gradient)",
                 WebkitBackgroundClip: "text",

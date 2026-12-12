@@ -53,7 +53,7 @@ const BADGE_TONES: Record<BadgeTone, string> = {
 function Badge({ label, tone = "orange" }: { label: string; tone?: BadgeTone }) {
   return (
     <span
-      className={`relative inline-flex items-center overflow-hidden rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${BADGE_TONES[tone]}`}
+      className={`relative inline-flex items-center overflow-hidden rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${BADGE_TONES[tone]}`}
     >
       <span className="relative z-10">{label}</span>
       <span

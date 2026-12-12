@@ -85,7 +85,6 @@ export function FreeSpinnerShelf() {
       <div className="flex flex-col gap-8 border-t border-[var(--ls-border)] py-12 lg:py-16">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-[0.3em] text-[var(--ls-muted-foreground)]">Free</p>
             <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {FREE_SPINNERS.length} ready-made spinners
             </h2>

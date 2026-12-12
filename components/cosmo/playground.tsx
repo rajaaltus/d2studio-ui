@@ -815,7 +815,7 @@ export function CosmoPlayground() {
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[var(--ls-border)] bg-[var(--ls-foreground)]/[0.06]">
               <Cog size={16} className="text-[var(--ls-muted-foreground)]" />
             </span>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-foreground)]">
+            <p className="text-[11px] font-semibold text-[var(--ls-foreground)]">
               Controls
             </p>
           </div>
@@ -933,7 +933,7 @@ export function CosmoPlayground() {
                             background: `linear-gradient(${settings.gradientAngle}deg, ${gradientCssString(settings)})`,
                           }}
                         />
-                        <span className="font-mono text-[10px] uppercase tracking-wide text-[var(--ls-muted-foreground)]">
+                        <span className="text-[11px] text-[var(--ls-muted-foreground)]">
                           {activeGradientPreset?.label ?? "Custom"}
                         </span>
                         <ChevronDown
@@ -947,7 +947,7 @@ export function CosmoPlayground() {
                       sideOffset={6}
                       className="luminous-spinners w-[280px] border-[var(--ls-border)] bg-[var(--ls-card)] p-2 text-[var(--ls-foreground)] shadow-xl"
                     >
-                      <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+                      <p className="mb-2 px-1 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
                         Gradient presets
                       </p>
                       <div className="grid grid-cols-4 gap-1.5">
@@ -984,7 +984,7 @@ export function CosmoPlayground() {
                       </div>
                       {customGradients.length > 0 && (
                         <>
-                          <p className="mb-2 mt-3 px-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ls-muted-foreground)]">
+                          <p className="mb-2 mt-3 px-1 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
                             Your gradients
                           </p>
                           <div className="grid grid-cols-4 gap-1.5">
@@ -1288,7 +1288,7 @@ export function CosmoPlayground() {
                 }
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--ls-foreground)]">
+                  <p className="text-xs font-semibold text-[var(--ls-foreground)]">
                     Original colors
                   </p>
                   <p className="mt-0.5 text-[10px] text-[var(--ls-muted-foreground)]">
@@ -1397,7 +1397,7 @@ export function CosmoPlayground() {
                 className="group inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[var(--ls-border)] bg-[var(--ls-card)] px-2 text-[11px] font-medium text-[var(--ls-foreground)] transition-colors hover:bg-[var(--ls-border)]/50"
               >
                 <PixelFireSpinner />
-                <span className="font-semibold uppercase tracking-[0.15em]">AI Prompt</span>
+                <span className="font-semibold">AI prompt</span>
                 <span
                   className={
                     "ml-1 inline-flex items-center gap-1 border-l border-[var(--ls-border)] pl-1.5 text-[10px] transition-colors " +
@@ -2053,7 +2053,7 @@ function EffectCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--ls-foreground)]">
+          <p className="text-xs font-semibold text-[var(--ls-foreground)]">
             {label}
           </p>
           {hint && (
@@ -2281,7 +2281,7 @@ function SizeControl({
               type="button"
               onClick={() => onChange(p.value)}
               className={
-                "h-7 rounded-md border text-[10px] font-semibold uppercase tracking-wider transition-colors " +
+                "h-7 rounded-md border text-[10px] font-semibold transition-colors " +
                 (active
                   ? "border-white/40 bg-[var(--ls-border)]/60 text-[var(--ls-foreground)]"
                   : "border-[var(--ls-border)] bg-[var(--ls-card)] text-[var(--ls-muted-foreground)] hover:bg-[var(--ls-border)]/40 hover:text-[var(--ls-foreground)]")
@@ -2691,7 +2691,7 @@ function DialSlider({
 
   return (
     <div className="group flex items-center gap-3 rounded-full border border-[var(--ls-border)] bg-[var(--ls-card)] px-3.5 py-2 shadow-[0_1px_2px_-1px_rgba(0,0,0,0.18),0_2px_6px_-3px_rgba(0,0,0,0.18)] transition-shadow hover:shadow-[0_2px_4px_-2px_rgba(0,0,0,0.22),0_4px_10px_-4px_rgba(0,0,0,0.22)]">
-      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ls-muted-foreground)]">
+      <span className="shrink-0 text-[11px] font-semibold text-[var(--ls-muted-foreground)]">
         {label}
       </span>
       <div
@@ -2849,10 +2849,7 @@ function CodePanel({
       <div className={(compact ? "" : "mb-3 ") + "flex items-start justify-between gap-3"}>
         <div className="min-w-0">
           <span
-            className={
-              "inline-flex items-center gap-1.5 font-semibold uppercase text-[var(--ls-foreground)] " +
-              (compact ? "text-[11px] tracking-[0.15em]" : "text-[11px] tracking-wider")
-            }
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ls-foreground)]"
           >
             {icon}
             {label}
@@ -2900,7 +2897,7 @@ function AttachSourceTip({ kind, fileName }: { kind: "image" | "svg"; fileName: 
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-700 dark:text-sky-200">
+            <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-200">
               Pro tip
             </span>
             <span className="text-[10px] text-sky-700/50 dark:text-sky-200/40">·</span>

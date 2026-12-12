@@ -19,9 +19,6 @@ export default function CosmoPage() {
       <div className="luminous-spinners bg-background">
         <section className="w-full max-w-7xl border-x mx-auto px-4 lg:px-8">
           <header className="py-10 lg:py-14 text-left">
-            <p className="mb-3 text-xs uppercase tracking-[0.3em] text-muted-foreground">
-              Motion Library
-            </p>
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
               Cosmo Playground
             </h1>

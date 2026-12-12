@@ -206,7 +206,7 @@ function GroupLabel({ children, className }: { children: React.ReactNode; classN
   return (
     <span
       className={cn(
-        "px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
+        "px-2 pb-1 text-xs font-medium text-muted-foreground",
         className,
       )}
     >
