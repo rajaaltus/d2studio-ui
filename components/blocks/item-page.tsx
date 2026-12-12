@@ -8,6 +8,7 @@ import { PreviewWrapper } from "@/components/preview/preview-wrapper";
 import { AutoHeightFrame } from "@/components/preview/auto-height-frame";
 import { Badge } from "@/components/ui/badge";
 import { SHELVED, findBlock } from "@/lib/blocks";
+import { promptInfo } from "@/lib/block-prompt-info";
 
 type Shelf = "blocks";
 
@@ -39,6 +40,8 @@ async function builtItem(name: string) {
     const item = JSON.parse(raw) as {
       type: string;
       files: { path: string; content: string }[];
+      dependencies?: string[];
+      registryDependencies?: string[];
     };
     const source =
       item.files.length === 1
@@ -49,9 +52,15 @@ async function builtItem(name: string) {
       path: f.path.replace(/^registry\/default\//, ""),
       content: f.content,
     }));
-    return { kind: item.type === "registry:ui" ? "ui" : "component", source, files };
+    return {
+      kind: item.type === "registry:ui" ? "ui" : "component",
+      source,
+      files,
+      packages: item.dependencies ?? [],
+      needs: item.registryDependencies ?? [],
+    };
   } catch {
-    return { kind: "component", source: undefined, files: undefined };
+    return { kind: "component", source: undefined, files: undefined, packages: [], needs: [] };
   }
 }
 
@@ -59,7 +68,7 @@ export async function ItemPage({ name, shelf }: { name: string; shelf: Shelf }) 
   const block = findBlock(name);
   if (!block || block.shelf !== shelf) notFound();
 
-  const { kind, source, files } = await builtItem(block.name);
+  const { kind, source, files, packages, needs } = await builtItem(block.name);
   // A block that draws nothing without props (button-beam) gets a site-only demo,
   // the same examples/ route the primitives' docs use.
   const hasDemo = existsSync(
@@ -67,6 +76,8 @@ export async function ItemPage({ name, shelf }: { name: string; shelf: Shelf }) 
   );
   const previewType = hasDemo ? "example" : kind;
   const comingSoon = block.status === "coming_soon";
+  const prompt =
+    files?.length && !comingSoon ? await promptInfo(block, files, packages, needs) : undefined;
   // A footer is a full-bleed page section: no gutter in the preview, and full
   // screen pins it to the foot of the screen.
   const fullBleed = block.categories.includes("footer");
@@ -90,6 +101,7 @@ export async function ItemPage({ name, shelf }: { name: string; shelf: Shelf }) 
           }
           code={comingSoon ? undefined : source}
           files={comingSoon ? undefined : files}
+          prompt={prompt}
           codeStatus={block.status}
           minHeight={`${block.previewHeight ?? 600}px`}
           // A footer sits at the foot of the page, so full screen pins it there.

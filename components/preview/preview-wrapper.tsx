@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { cn, copyText } from "@/lib/utils";
 import { SyntaxHighlighter } from "@/components/ui/syntax-highlighter";
+import { CopyPromptMenu } from "@/components/preview/copy-prompt-menu";
+import type { PromptInfo } from "@/lib/block-prompt";
 import { ComingSoonSpinner } from "@/components/preview/coming-soon-spinner";
 
 type AccessTier = "free" | "pro";
@@ -38,6 +40,8 @@ interface PreviewWrapperProps {
   code?: string;
   /** The built item's files, for the Code tab's download (zip when several). */
   files?: { path: string; content: string }[];
+  /** With `files`, adds the "Copy prompt" menu: the block as a full prompt. */
+  prompt?: PromptInfo;
   className?: string;
   minHeight?: string;
   iframeHeight?: number;
@@ -109,6 +113,7 @@ export function PreviewWrapper({
   title,
   code,
   files,
+  prompt,
   className,
   minHeight = "400px",
   iframeHeight = 930,
@@ -388,6 +393,13 @@ export function PreviewWrapper({
           )}
 
           <div className="h-4 w-px bg-border" />
+
+          {prompt && files && (
+            <>
+              <CopyPromptMenu info={prompt} files={files} />
+              <div className="hidden h-4 w-px bg-border md:block" />
+            </>
+          )}
 
           {/* Install Command */}
           <Button
