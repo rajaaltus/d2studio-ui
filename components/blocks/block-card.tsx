@@ -10,6 +10,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn, copyText } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import { PRO_LINK_PROPS } from "@/lib/pro";
 import type { CatalogItem } from "@/lib/catalog";
 
@@ -25,6 +26,7 @@ export function BlockCard({ item }: BlockCardProps) {
   const copyInstall = React.useCallback(async () => {
     try {
       await copyText(`npx shadcn@latest add @d2/${item.name}`);
+      track("copy_install", { block: item.name, source: "card" });
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {

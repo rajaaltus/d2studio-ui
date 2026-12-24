@@ -1,10 +1,12 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { SantaHat } from "@/components/santa-hat";
 
-const Logo = () => {
+/** `hat` puts the Christmas hat on the "o". The header wears it, as on pro. */
+const Logo = ({ hat = false }: { hat?: boolean }) => {
   return (
-    <Link className="flex items-center" href="/" aria-label="D2 Studio">
+    <Link className="relative flex items-center" href="/" aria-label="D2 Studio">
       <Image
         src="/d2-wordmark-light.svg"
         alt="D2 Studio"
@@ -21,6 +23,7 @@ const Logo = () => {
         priority
         className="h-[15px] w-auto hidden dark:block"
       />
+      {hat && <SantaHat />}
     </Link>
   );
 };

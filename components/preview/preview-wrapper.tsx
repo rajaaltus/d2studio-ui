@@ -25,6 +25,7 @@ import {
   Lock,
 } from "lucide-react";
 import { cn, copyText } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import { SyntaxHighlighter } from "@/components/ui/syntax-highlighter";
 import { CopyPromptMenu } from "@/components/preview/copy-prompt-menu";
 import type { PromptInfo } from "@/lib/block-prompt";
@@ -132,9 +133,10 @@ export function PreviewWrapper({
 
   const handleCopyInstall = React.useCallback(async () => {
     await copyText(installCommand);
+    track("copy_install", { block: componentName.toLowerCase(), source: "page" });
     setCopiedInstall(true);
     setTimeout(() => setCopiedInstall(false), 2000);
-  }, [installCommand]);
+  }, [installCommand, componentName]);
 
   const handleSizeChange = React.useCallback((value: string) => {
     const size = parseInt(value);
