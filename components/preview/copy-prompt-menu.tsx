@@ -5,6 +5,7 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown, MessageSquareText } from "lucide-react";
 import { AiToolIcon } from "@/components/icons/ai-tool-icons";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/utils";
 import {
   PROMPT_TOOLS,
@@ -31,6 +32,7 @@ export function CopyPromptMenu({ info, files }: { info: PromptInfo; files: Promp
     try {
       await copyText(blockPrompt(info, files, tool));
       setCopied(label);
+      track("copy_prompt", { block: info.name, tool });
     } catch {
       /* clipboard unavailable */
     }
